@@ -1,0 +1,393 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ============================================
+   Day / Night Design Tokens (Editorial + Studio)
+   ============================================ */
+:root {
+  --bg: #f7f5f0;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #efece5;
+  --bg-glass: rgba(255, 255, 255, 0.72);
+  --bg-glass-strong: rgba(247, 245, 240, 0.86);
+
+  --ink: #14171a;
+  --ink-secondary: #4a515d;
+  --ink-muted: #6b7280;
+
+  --border: rgba(20, 23, 26, 0.09);
+  --border-strong: rgba(20, 23, 26, 0.16);
+
+  --accent: #0f766e;
+  --accent-hover: #0d625c;
+  --accent-soft: rgba(15, 118, 110, 0.09);
+  --accent-border: rgba(15, 118, 110, 0.24);
+  --accent-ink: #0f766e;
+
+  --warm: #b45309;
+  --warm-soft: rgba(180, 83, 9, 0.1);
+  --warm-border: rgba(180, 83, 9, 0.22);
+
+  --spotlight: rgba(15, 118, 110, 0.08);
+  --shadow-soft: 0 1px 2px rgba(20, 23, 26, 0.04), 0 8px 28px -12px rgba(20, 23, 26, 0.08);
+  --shadow-elevated: 0 2px 6px rgba(20, 23, 26, 0.05), 0 24px 60px -20px rgba(20, 23, 26, 0.14);
+  --shadow-glow: 0 14px 40px -16px rgba(15, 118, 110, 0.28);
+
+  --grid-line: rgba(20, 23, 26, 0.036);
+  --orb-1: rgba(15, 118, 110, 0.12);
+  --orb-2: rgba(217, 119, 6, 0.09);
+  --orb-3: rgba(14, 116, 144, 0.08);
+  --grain-opacity: 0.025;
+
+  --gh-0: #ebe7df;
+  --gh-1: #a7e3dc;
+  --gh-2: #54c3b7;
+  --gh-3: #149187;
+  --gh-4: #0b5d56;
+}
+
+.dark {
+  --bg: #0b0e12;
+  --bg-elevated: #12161d;
+  --bg-subtle: #181d26;
+  --bg-glass: rgba(18, 22, 29, 0.72);
+  --bg-glass-strong: rgba(11, 14, 18, 0.84);
+
+  --ink: #f3f0e8;
+  --ink-secondary: #b0b7c3;
+  --ink-muted: #7f8796;
+
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: rgba(45, 212, 191, 0.1);
+  --accent-border: rgba(45, 212, 191, 0.26);
+  --accent-ink: #5eead4;
+
+  --warm: #f59e0b;
+  --warm-soft: rgba(245, 158, 11, 0.11);
+  --warm-border: rgba(245, 158, 11, 0.25);
+
+  --spotlight: rgba(45, 212, 191, 0.1);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  --shadow-elevated: 0 4px 10px rgba(0, 0, 0, 0.45), 0 28px 70px -20px rgba(0, 0, 0, 0.72);
+  --shadow-glow: 0 18px 46px -18px rgba(45, 212, 191, 0.25);
+
+  --grid-line: rgba(255, 255, 255, 0.032);
+  --orb-1: rgba(45, 212, 191, 0.11);
+  --orb-2: rgba(245, 158, 11, 0.075);
+  --orb-3: rgba(56, 189, 248, 0.075);
+  --grain-opacity: 0.035;
+
+  --gh-0: #1b222c;
+  --gh-1: #134443;
+  --gh-2: #176f69;
+  --gh-3: #1ea79b;
+  --gh-4: #45e8d4;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-padding-top: 96px;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+    transition: background-color 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+/* ============================================
+   Circular View Transition for Day / Night Mode
+   ============================================ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* ============================================
+   Ambient Background Grid & Subtle Paper Grain
+   ============================================ */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
+}
+
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+}
+
+/* ============================================
+   Spotlight Interactive Card Surface
+   ============================================ */
+.spotlight-card {
+  position: relative;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  transition: border-color 280ms ease, box-shadow 320ms ease, background-color 350ms ease,
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--spotlight),
+    transparent 65%
+  );
+  z-index: 0;
+}
+
+/* Razor-thin border sheen tracking the pointer */
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: radial-gradient(
+    300px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--accent-border),
+    transparent 68%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+
+.spotlight-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+}
+
+/* ============================================
+   Kinetic Shimmer Sweep on Primary CTAs
+   ============================================ */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  animation: btn-sweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes btn-sweep {
+  to {
+    transform: translateX(130%) skewX(-18deg);
+  }
+}
+
+/* Subtle horizontal pulse traveling along the hero architecture rail */
+@keyframes packet-travel {
+  0% {
+    transform: translateX(0) scale(0.9);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(0) scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0) scale(0.9);
+    opacity: 0.7;
+  }
+}
+
+.animate-packet {
+  animation: packet-travel 1.8s ease-in-out infinite;
+}
+
+/* ============================================
+   Ambient Floating Orbs & Infinite Marquee
+   ============================================ */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -28px, 0) scale(1.06);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-26px, 20px, 0) scale(1.05);
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 18s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 22s ease-in-out infinite;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* ============================================
+   Custom Scrollbar
+   ============================================ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+/* ============================================
+   Reduced Motion Respect
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-marquee,
+  .animate-packet {
+    animation: none !important;
+  }
+
+  .btn-shimmer:hover::after {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================
+   Printable Resume Sheet Support
+   ============================================ */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-resume,
+  #printable-resume * {
+    visibility: visible;
+  }
+
+  #printable-resume {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 24px 32px;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
