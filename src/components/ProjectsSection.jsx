@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, ExternalLink, Layers } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Layers, Sparkles } from 'lucide-react';
 import { projects, projectUsesSkill } from '../data/portfolioData';
 import {
   EASE_EDITORIAL,
@@ -8,7 +8,7 @@ import {
   SpotlightCard,
   TiltFrame,
 } from './MotionPrimitives';
-import { ProjectPreviewSwitch } from './ProjectPreviews';
+import { ProjectCardArt } from './ProjectCardArt';
 
 const filters = ['All', 'Java 17', 'MySQL', 'PostgreSQL'];
 
@@ -24,17 +24,17 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
   return (
     <section id="projects" className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Section Heading + Filter Row */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
           <div className="max-w-2xl">
             <SectionHeader
               eyebrow="Selected Work"
-              title="Full-stack systems built with"
-              italicWord="real depth"
-              description="Each platform combines Spring Boot 3 RESTful APIs, Spring Security with JWT, Hibernate ORM, relational databases, and responsive React.js interfaces."
+              title="Full-stack apps crafted for"
+              italicWord="real users"
+              description="Deployed end-to-end with Spring Boot 3, Spring Security + JWT, Hibernate ORM, relational databases, and React.js. Open any card for the full interactive demo and architecture."
             />
           </div>
 
-          {/* Filter Pills */}
           <div className="flex items-center -mt-6 md:mt-0 md:mb-16 max-w-full overflow-x-auto">
             <div className="inline-flex flex-nowrap items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1 shadow-sm">
               {filters.map((filter) => {
@@ -87,132 +87,136 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
           )}
         </AnimatePresence>
 
-        {/* Project Cards */}
-        <motion.div layout className="space-y-8">
+        {/* New 3-Column Browser-Mockup Showcase Grid */}
+        <motion.div
+          layout
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project, idx) => {
-              const reversed = idx % 2 === 1;
+              const coreStack = project.techStack.slice(0, 4);
+              const extraCount = project.techStack.length - coreStack.length;
+
               return (
                 <motion.div
                   key={project.id}
                   layout
-                  initial={{ opacity: 0, y: 26 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
+                  initial={{ opacity: 0, y: 28, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{
+                    duration: 0.48,
+                    delay: idx * 0.06,
+                    ease: EASE_EDITORIAL,
+                  }}
+                  className="h-full"
                 >
-                  <SpotlightCard className="p-5 sm:p-7 lg:p-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-9 items-center">
-                      {/* Text Content Column */}
-                      <div
-                        className={`lg:col-span-6 ${reversed ? 'lg:order-2' : 'lg:order-1'}`}
+                  <TiltFrame maxTilt={3.5} className="h-full">
+                    <SpotlightCard className="group h-full flex flex-col">
+                      {/* Bespoke Browser Frame Visual (Click opens interactive Case Study) */}
+                      <button
+                        type="button"
+                        onClick={() => onSelectProject(project)}
+                        aria-label={`Open ${project.name} interactive case study`}
+                        className="relative block w-full text-left overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
                       >
-                        <div className="flex flex-wrap items-center gap-2.5 mb-3">
-                          <span className="font-serif italic text-xl text-[var(--accent-ink)]">
-                            {project.index}
-                          </span>
-                          <span className="h-1 w-1 rounded-full bg-[var(--border-strong)]" />
-                          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-                            {project.category}
-                          </span>
-                          <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-ink)]">
-                            {project.featuredTag}
+                        <ProjectCardArt project={project} />
+                      </button>
+
+                      {/* Clean Scannable Card Body */}
+                      <div className="flex flex-1 flex-col p-5 sm:p-6">
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="font-serif italic text-lg leading-none text-[var(--accent-ink)]">
+                              {project.index}
+                            </span>
+                            <span className="h-1 w-1 rounded-full bg-[var(--border-strong)]" />
+                            <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[var(--ink-muted)] truncate">
+                              {project.category.split(' · ')[0]}
+                            </span>
+                          </div>
+                          <span className="shrink-0 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-ink)]">
+                            {project.database}
                           </span>
                         </div>
 
-                        <h3 className="text-2xl sm:text-[1.85rem] font-bold tracking-[-0.025em] text-[var(--ink)]">
+                        <h3 className="text-xl font-bold tracking-[-0.02em] text-[var(--ink)] group-hover:text-[var(--accent-ink)] transition-colors">
                           {project.name}
                         </h3>
-                        <p className="mt-1 text-sm font-medium text-[var(--accent-ink)]">
+                        <p className="mt-0.5 text-[13px] font-medium text-[var(--ink-secondary)]">
                           {project.subtitle}
                         </p>
 
-                        <p className="mt-4 text-[14.5px] leading-[1.68] text-[var(--ink-secondary)]">
+                        <p className="mt-3 text-[13.5px] leading-[1.62] text-[var(--ink-muted)] line-clamp-3">
                           {project.summary}
                         </p>
 
-                        <ul className="mt-4 space-y-2">
-                          {project.modules.slice(0, 3).map((mod) => (
-                            <li
-                              key={mod.title}
-                              className="flex items-start gap-2.5 text-[13.5px] text-[var(--ink-secondary)]"
-                            >
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
-                              <span>
-                                <strong className="font-semibold text-[var(--ink)]">
-                                  {mod.title}:
-                                </strong>{' '}
-                                {mod.detail}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        {/* Tech Stack Pills */}
-                        <div className="mt-5 flex flex-wrap gap-1.5">
-                          {project.techStack.map((tech) => (
+                        {/* Compact Stack Row */}
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {coreStack.map((tech) => (
                             <span
                               key={tech}
-                              className="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--ink-secondary)]"
+                              className="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--ink-secondary)]"
                             >
                               {tech}
                             </span>
                           ))}
-                        </div>
-
-                        {/* Actions */}
-                        <div className="mt-6 flex flex-wrap items-center gap-3">
-                          {project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn-shimmer group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white dark:text-[#081211] shadow-[var(--shadow-glow)] transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                          {extraCount > 0 && (
+                            <span
+                              title={project.techStack.slice(4).join(', ')}
+                              className="rounded-md border border-dashed border-[var(--border-strong)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--ink-muted)]"
                             >
-                              <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/80 dark:bg-[#081211]/70 opacity-75" />
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-white dark:bg-[#081211]" />
-                              </span>
-                              <span>Live Demo</span>
-                              <ExternalLink className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                            </a>
+                              +{extraCount}
+                            </span>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => onSelectProject(project)}
-                            className="group inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                          >
-                            <span>View Architecture &amp; Case Study</span>
-                            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                          </button>
+                        </div>
+
+                        {/* Docked Bottom Action Bar (aligned across all 3 cards) */}
+                        <div className="mt-auto pt-5">
+                          <div className="flex items-center gap-2.5 pt-4 border-t border-[var(--border)]">
+                            {project.liveUrl && (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn-shimmer flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white dark:text-[#081211] shadow-[var(--shadow-glow)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
+                              >
+                                <span className="relative flex h-1.5 w-1.5">
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/80 dark:bg-[#081211]/70 opacity-75" />
+                                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white dark:bg-[#081211]" />
+                                </span>
+                                <span>Live Demo</span>
+                                <ExternalLink className="h-3.5 w-3.5" />
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => onSelectProject(project)}
+                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)] whitespace-nowrap"
+                            >
+                              <span>Case Study</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
-
-                      {/* Interactive Preview Column */}
-                      <div
-                        className={`lg:col-span-6 ${reversed ? 'lg:order-1' : 'lg:order-2'}`}
-                      >
-                        <TiltFrame maxTilt={3.2}>
-                          <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/75 p-3 sm:p-5">
-                            <ProjectPreviewSwitch projectId={project.id} />
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
-                              <span className="font-mono text-[10.5px] text-[var(--ink-muted)]">
-                                Stack: {project.javaVersion} · Spring Boot 3 · {project.database}
-                              </span>
-                              <span className="font-mono text-[10.5px] text-[var(--accent-ink)]">
-                                Try interacting above
-                              </span>
-                            </div>
-                          </div>
-                        </TiltFrame>
-                      </div>
-                    </div>
-                  </SpotlightCard>
+                    </SpotlightCard>
+                  </TiltFrame>
                 </motion.div>
               );
             })}
           </AnimatePresence>
         </motion.div>
+
+        {/* Subtle Interactive Demo Callout */}
+        {visibleProjects.length > 0 && (
+          <div className="mt-7 flex items-center justify-center gap-2 text-xs text-[var(--ink-muted)] font-mono">
+            <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span>
+              Click <strong className="text-[var(--ink-secondary)]">Case Study</strong> on any card to explore the live interactive demo &amp; architecture flow.
+            </span>
+          </div>
+        )}
 
         {visibleProjects.length === 0 && (
           <div className="rounded-2xl border border-dashed border-[var(--border-strong)] p-10 text-center">

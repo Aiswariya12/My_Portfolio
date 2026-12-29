@@ -27,25 +27,32 @@ export function Navbar({ theme, onToggleTheme, onOpenResume }) {
   }, []);
 
   useEffect(() => {
-    const sections = navLinks
-      .map((l) => document.getElementById(l.id))
-      .filter(Boolean);
-    if (!sections.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
+    const updateActiveSection = () => {
+      const marker = window.scrollY + Math.min(window.innerHeight * 0.32, 260);
+      let current = navLinks[0].id;
+      for (const link of navLinks) {
+        const el = document.getElementById(link.id);
+        if (el && el.offsetTop <= marker) {
+          current = link.id;
         }
-      },
-      { rootMargin: '-28% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
-    );
+      }
+      // Ensure last section highlights when scrolled to the bottom of the page
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40
+      ) {
+        current = navLinks[navLinks.length - 1].id;
+      }
+      setActiveId(current);
+    };
 
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
+    };
   }, []);
 
   useEffect(() => {
