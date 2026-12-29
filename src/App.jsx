@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar';
 import { CursorAura, ScrollProgress, ScrollToTopRing } from './components/MotionPrimitives';
 import { Space3DBackground } from './components/Space3DBackground';
 import { Scroll3DDepthHud } from './components/Scroll3D';
+import { GlobalScrollFX } from './components/GlobalScrollFX';
 import { Hero } from './components/Hero';
 import { TechMarquee } from './components/TechMarquee';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -115,6 +116,7 @@ export default function App() {
 
         <ScrollProgress />
         <CursorAura />
+        <GlobalScrollFX />
         <Scroll3DDepthHud />
         <ScrollToTopRing />
 

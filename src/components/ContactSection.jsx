@@ -202,7 +202,7 @@ export function ContactSection({ onNotify }) {
               </h3>
               <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
                 Compose a note below—submitting launches your default email app pre-addressed to{' '}
-                <span className="font-mono text-xs text-[var(--accent-ink)]">
+                <span className="font-mono text-xs text-[var(--accent-ink)] break-all">
                   {profile.email}
                 </span>
                 .

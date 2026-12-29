@@ -20,15 +20,16 @@ export function CredentialsSection() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* Certifications Column */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
+          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4">
             {certifications.map((cert, idx) => (
               <Reveal key={cert.id} delay={idx * 0.07}>
-                <Scroll3DObject depth={18 + idx * 8} tiltY={5} tiltX={3.5}>
+                <Scroll3DObject depth={18 + idx * 8} tiltY={5} tiltX={3.5} className="h-full">
                 <motion.div
                   whileHover={{ x: 5, y: -2 }}
                   transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+                  className="h-full"
                 >
-                  <SpotlightCard className="group p-5 flex flex-col sm:flex-row lg:flex-row items-start sm:items-center gap-4">
+                  <SpotlightCard className="group h-full p-5 flex flex-col sm:flex-row md:flex-col lg:flex-row items-start sm:items-center md:items-start lg:items-center gap-4">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
                       <Award className="h-5 w-5" />
                     </span>

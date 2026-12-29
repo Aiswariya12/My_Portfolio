@@ -26,7 +26,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
     <section id="projects" className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Section Heading + Filter Row */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-14">
           <div className="max-w-2xl">
             <SectionHeader
               eyebrow="Selected Work"
@@ -36,8 +36,8 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
             />
           </div>
 
-          <div className="flex items-center -mt-6 md:mt-0 md:mb-16 max-w-full overflow-x-auto">
-            <div className="inline-flex flex-nowrap items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1 shadow-sm">
+          <div className="flex items-center -mt-6 lg:mt-0 lg:mb-16 max-w-full">
+            <div className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 rounded-2xl sm:rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1 shadow-sm">
               {filters.map((filter) => {
                 const isActive = activeFilter === filter;
                 return (
@@ -91,7 +91,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
         {/* New 3-Column Browser-Mockup Showcase Grid */}
         <motion.div
           layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6"
         >
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project, idx) => {
@@ -177,13 +177,13 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
 
                         {/* Docked Bottom Action Bar (aligned across all 3 cards) */}
                         <div className="mt-auto pt-5">
-                          <div className="flex items-center gap-2.5 pt-4 border-t border-[var(--border)]">
+                          <div className="flex flex-wrap min-[360px]:flex-nowrap items-center gap-2 sm:gap-2.5 pt-4 border-t border-[var(--border)]">
                             {project.liveUrl && (
                               <a
                                 href={project.liveUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="btn-shimmer flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white dark:text-[#081211] shadow-[var(--shadow-glow)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
+                                className="btn-shimmer flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3 sm:px-4 py-2.5 text-[11.5px] sm:text-xs font-semibold text-white dark:text-[#081211] shadow-[var(--shadow-glow)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
                               >
                                 <span className="relative flex h-1.5 w-1.5">
                                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/80 dark:bg-[#081211]/70 opacity-75" />
@@ -196,7 +196,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
                             <button
                               type="button"
                               onClick={() => onSelectProject(project)}
-                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)] whitespace-nowrap"
+                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 sm:px-4 py-2.5 text-[11.5px] sm:text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)] whitespace-nowrap"
                             >
                               <span>Case Study</span>
                               <ArrowUpRight className="h-3.5 w-3.5" />

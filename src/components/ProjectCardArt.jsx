@@ -213,7 +213,10 @@ export function ProjectCardArt({ project }) {
   const domain = getDomain(project.liveUrl);
 
   return (
-    <div className={`relative h-[224px] w-full overflow-hidden ${theme.bg}`}>
+    <div
+      data-sfx-skip
+      className={`relative h-[224px] w-full overflow-hidden ${theme.bg}`}
+    >
       {/* Soft luminous ambient highlight */}
       <div
         aria-hidden="true"

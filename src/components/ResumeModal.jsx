@@ -138,7 +138,7 @@ export function ResumeModal({ open, onClose }) {
                   </h2>
                   <div className="mt-2 space-y-2">
                     {education.map((edu) => (
-                      <div key={edu.id} className="flex justify-between gap-4">
+                      <div key={edu.id} className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">
                         <div>
                           <p className="font-semibold text-neutral-950">{edu.title}</p>
                           <p className="text-neutral-700">{edu.organization}</p>
@@ -206,7 +206,7 @@ export function ResumeModal({ open, onClose }) {
                       Internship Experience
                     </h2>
                     <div className="mt-2">
-                      <div className="flex justify-between gap-4">
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">
                         <p className="font-semibold text-neutral-950">
                           {internship.title} – {internship.organization}
                         </p>

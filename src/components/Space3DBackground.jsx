@@ -100,6 +100,7 @@ export function Space3DBackground({ theme }) {
 
     let width = 0;
     let height = 0;
+    let isMobileNow = window.innerWidth < 768;
     let dpr = 1;
     let rafId = 0;
     let targetScroll = 0;
@@ -114,6 +115,7 @@ export function Space3DBackground({ theme }) {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
+      isMobileNow = width < 768;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
@@ -156,11 +158,11 @@ export function Space3DBackground({ theme }) {
       const skyRgb = isDark ? '56, 189, 248' : '3, 105, 161';
 
       // Center coordinates smoothly glide horizontally & vertically as the user scrolls
-      const swayX = Math.sin(smoothScroll * Math.PI * 2.2) * (width * (isMobile ? 0.14 : 0.22));
-      const baseCx = width * (isMobile ? 0.58 : 0.56) + swayX + smoothMouseX * 26;
+      const swayX = Math.sin(smoothScroll * Math.PI * 2.2) * (width * (isMobileNow ? 0.14 : 0.22));
+      const baseCx = width * (isMobileNow ? 0.58 : 0.56) + swayX + smoothMouseX * 26;
       const baseCy = height * 0.48 + Math.cos(smoothScroll * Math.PI * 2) * (height * 0.1) + smoothMouseY * 18;
 
-      const scaleBase = Math.min(width, height) * (isMobile ? 0.26 : 0.28);
+      const scaleBase = Math.min(width, height) * (isMobileNow ? 0.26 : 0.28);
       const scrollZoom = 1 + Math.sin(smoothScroll * Math.PI) * 0.16;
       const shapeScale = scaleBase * scrollZoom;
       const fov = 4.2;
@@ -201,7 +203,7 @@ export function Space3DBackground({ theme }) {
       }
 
       // Connect nearby particles into delicate 3D mesh edges
-      const linkDist = isMobile ? 95 : 130;
+      const linkDist = isMobileNow ? 95 : 130;
       ctx.lineWidth = 0.7;
       for (let i = 0; i < projectedParticles.length; i++) {
         const a = projectedParticles[i];

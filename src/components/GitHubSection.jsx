@@ -366,7 +366,7 @@ export function GitHubSection() {
                   transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
                   className="h-full"
                 >
-                <SpotlightCard className="p-4 sm:p-5 h-full">
+                <SpotlightCard className="p-3.5 sm:p-5 h-full">
                   <div className="flex items-start justify-between gap-2">
                     <span
                       className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${iconStyle}`}

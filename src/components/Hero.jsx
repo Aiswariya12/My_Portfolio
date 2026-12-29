@@ -80,7 +80,7 @@ export function Hero({ onOpenResume }) {
                 initial={{ y: '100%', opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ duration: 0.78, delay: 0.08, ease: EASE_EDITORIAL }}
-                className="text-[2.65rem] sm:text-6xl lg:text-[4.15rem] font-extrabold tracking-[-0.038em] leading-[1.03] text-[var(--ink)]"
+                className="text-[2.25rem] min-[400px]:text-[2.65rem] sm:text-6xl lg:text-[4.15rem] font-extrabold tracking-[-0.038em] leading-[1.04] text-[var(--ink)]"
               >
                 {profile.firstName}{' '}
                 <span

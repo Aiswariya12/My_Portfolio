@@ -105,7 +105,7 @@ export function HeroSpotlight() {
 
           <SpotlightCard
             style={{ border: 'none' }}
-            className="relative rounded-[24.5px] p-5 sm:p-6"
+            className="relative rounded-[24.5px] p-4 sm:p-6"
           >
             {/* Soft Inner Radial Tint */}
             <div
@@ -115,10 +115,10 @@ export function HeroSpotlight() {
             />
 
             {/* Profile Identity Row */}
-            <div className="relative z-10 flex items-center justify-between gap-3 pb-5 border-b border-[var(--border)]">
-              <div className="flex items-center gap-3.5 min-w-0">
+            <div className="relative z-10 flex items-center justify-between gap-2 sm:gap-3 pb-4 sm:pb-5 border-b border-[var(--border)]">
+              <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                 <div className="relative shrink-0">
-                  <div className="h-14 w-14 rounded-2xl p-[2px] bg-gradient-to-br from-[var(--accent)] via-emerald-400 to-[var(--warm)] shadow-sm">
+                  <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl p-[2px] bg-gradient-to-br from-[var(--accent)] via-emerald-400 to-[var(--warm)] shadow-sm">
                     {!imgFailed && profile.avatarUrl ? (
                       <img
                         src={profile.avatarUrl}
@@ -162,9 +162,9 @@ export function HeroSpotlight() {
                   rel="noopener noreferrer"
                   aria-label="GitHub profile"
                   title="GitHub (@Aiswariya12)"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/80 text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)]"
+                  className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/80 text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)]"
                 >
-                  <Github className="h-4 w-4" />
+                  <Github className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </a>
                 <a
                   href={profile.linkedinUrl}
@@ -172,19 +172,19 @@ export function HeroSpotlight() {
                   rel="noopener noreferrer"
                   aria-label="LinkedIn profile"
                   title="LinkedIn"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/80 text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)]"
+                  className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/80 text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)]"
                 >
-                  <Linkedin className="h-4 w-4" />
+                  <Linkedin className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </a>
               </div>
             </div>
 
             {/* Clean 2x2 At-a-Glance Snapshot Grid */}
-            <div className="relative z-10 grid grid-cols-2 gap-3 my-5">
+            <div className="relative z-10 grid grid-cols-2 gap-2.5 sm:gap-3 my-4 sm:my-5">
               {quickTiles.map((tile) => {
                 const Icon = tile.icon;
                 const inner = (
-                  <div className="group/tile h-full rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]/55 p-3.5 transition-all duration-250 hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)]">
+                  <div className="group/tile h-full rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]/55 p-3 sm:p-3.5 transition-all duration-250 hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)]">
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border ${tile.tone}`}

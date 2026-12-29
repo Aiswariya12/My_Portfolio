@@ -85,17 +85,17 @@ export function Navbar({ theme, onToggleTheme, onOpenResume }) {
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)] text-white dark:text-[#081211] font-serif italic text-sm font-semibold shadow-sm transition-transform duration-300 group-hover:scale-105">
             {profile.initials}
           </span>
-          <span className="text-sm font-semibold tracking-tight text-[var(--ink)]">
+          <span className="text-sm font-semibold tracking-tight text-[var(--ink)] whitespace-nowrap">
             {profile.firstName}
-            <span className="hidden sm:inline text-[var(--ink-secondary)] font-normal">
+            <span className="hidden xl:inline text-[var(--ink-secondary)] font-normal">
               {' '}
               {profile.lastName}
             </span>
           </span>
         </a>
 
-        {/* Desktop Links with shared layoutId indicator */}
-        <ul className="hidden md:flex items-center gap-1 rounded-full bg-[var(--bg-subtle)]/70 p-1 border border-[var(--border)]">
+        {/* Desktop Links with shared layoutId indicator (lg+ so tablets never crowd!) */}
+        <ul className="hidden lg:flex items-center gap-0.5 xl:gap-1 rounded-full bg-[var(--bg-subtle)]/70 p-1 border border-[var(--border)]">
           {navLinks.map((link) => {
             const isActive = activeId === link.id;
             return (
@@ -140,7 +140,7 @@ export function Navbar({ theme, onToggleTheme, onOpenResume }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
-            className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -155,7 +155,7 @@ export function Navbar({ theme, onToggleTheme, onOpenResume }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
             transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
-            className="pointer-events-auto md:hidden mx-auto mt-2.5 max-w-md rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 backdrop-blur-xl p-3 shadow-[var(--shadow-elevated)]"
+            className="pointer-events-auto lg:hidden mx-auto mt-2.5 max-w-md rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 backdrop-blur-xl p-3 shadow-[var(--shadow-elevated)]"
           >
             <ul className="flex flex-col gap-1">
               {navLinks.map((link) => {
