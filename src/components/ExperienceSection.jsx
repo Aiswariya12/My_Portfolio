@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Briefcase, Calendar, CheckCircle2, GraduationCap } from 'lucide-react';
 import { timelineItems } from '../data/portfolioData';
 import { EASE_EDITORIAL, SectionHeader, SpotlightCard } from './MotionPrimitives';
+import { Scroll3DObject } from './Scroll3D';
 
 export function ExperienceSection() {
   const containerRef = useRef(null);
@@ -66,6 +67,11 @@ export function ExperienceSection() {
                     <Icon className="relative z-10 h-3 w-3 sm:h-4 sm:w-4" />
                   </span>
 
+                  <Scroll3DObject
+                    depth={22 + idx * 6}
+                    tiltY={idx % 2 === 0 ? -3.5 : 3.5}
+                    tiltX={4}
+                  >
                   <SpotlightCard className="p-5 sm:p-7">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-4">
                       <div>
@@ -118,6 +124,7 @@ export function ExperienceSection() {
                       ))}
                     </div>
                   </SpotlightCard>
+                  </Scroll3DObject>
                 </motion.div>
               );
             })}

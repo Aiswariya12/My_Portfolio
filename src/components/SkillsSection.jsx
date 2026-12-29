@@ -14,6 +14,7 @@ import {
   SectionHeader,
   SpotlightCard,
 } from './MotionPrimitives';
+import { Scroll3DObject } from './Scroll3D';
 
 const groupIcons = {
   languages: Code2,
@@ -38,7 +39,7 @@ export function SkillsSection({ highlightedSkill, onPickSkill }) {
   return (
     <section
       id="skills"
-      className="relative py-20 sm:py-28 border-t border-[var(--border)] bg-[var(--bg-subtle)]/35"
+      className="relative py-20 sm:py-28 border-t border-[var(--border)] bg-[var(--bg-subtle)]/18"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeader
@@ -53,12 +54,17 @@ export function SkillsSection({ highlightedSkill, onPickSkill }) {
             const Icon = groupIcons[group.id];
             const spanWide = group.id === 'backend' || group.id === 'frontend';
 
+            const col = idx % 3;
+            const tiltDir = col === 0 ? 6 : col === 2 ? -6 : 0;
+            const depthVal = col === 1 ? 18 : 32;
+
             return (
               <Reveal
                 key={group.id}
                 delay={idx * 0.06}
                 className={spanWide ? 'lg:col-span-1' : ''}
               >
+                <Scroll3DObject depth={depthVal} tiltY={tiltDir} tiltX={4} className="h-full">
                 <SpotlightCard className="h-full p-5 sm:p-6 flex flex-col">
                   <div className="flex items-start justify-between gap-3 mb-4">
                     <span
@@ -144,6 +150,7 @@ export function SkillsSection({ highlightedSkill, onPickSkill }) {
                     })}
                   </div>
                 </SpotlightCard>
+                </Scroll3DObject>
               </Reveal>
             );
           })}

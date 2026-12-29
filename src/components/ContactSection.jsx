@@ -17,6 +17,7 @@ import {
   SectionHeader,
   SpotlightCard,
 } from './MotionPrimitives';
+import { Scroll3DObject } from './Scroll3D';
 
 export function ContactSection({ onNotify }) {
   const [copiedField, setCopiedField] = useState(null);
@@ -79,6 +80,12 @@ export function ContactSection({ onNotify }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Direct Contact Details */}
           <Reveal className="lg:col-span-5 flex flex-col gap-4">
+            <Scroll3DObject
+              depth={24}
+              tiltY={6}
+              tiltX={3.5}
+              innerClassName="flex flex-col gap-4"
+            >
             <SpotlightCard className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -183,10 +190,12 @@ export function ContactSection({ onNotify }) {
                 </a>
               </div>
             </SpotlightCard>
+            </Scroll3DObject>
           </Reveal>
 
           {/* Message Form */}
           <Reveal delay={0.1} className="lg:col-span-7">
+            <Scroll3DObject depth={32} tiltY={-5.5} tiltX={4} className="h-full">
             <SpotlightCard className="h-full p-6 sm:p-8">
               <h3 className="text-xl font-bold tracking-tight text-[var(--ink)]">
                 Send a message
@@ -270,6 +279,7 @@ export function ContactSection({ onNotify }) {
                 </div>
               </form>
             </SpotlightCard>
+            </Scroll3DObject>
           </Reveal>
         </div>
       </div>

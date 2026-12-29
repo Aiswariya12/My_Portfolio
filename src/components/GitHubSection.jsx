@@ -19,6 +19,7 @@ import {
   SectionHeader,
   SpotlightCard,
 } from './MotionPrimitives';
+import { Scroll3DObject, Scroll3DStage } from './Scroll3D';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LEVEL_COLORS = [
@@ -354,6 +355,12 @@ export function GitHubSection() {
 
             return (
               <Reveal key={card.label} delay={idx * 0.05}>
+                <Scroll3DObject
+                  depth={18 + (idx % 2) * 14}
+                  tiltY={idx === 0 ? 6 : idx === 3 ? -6 : 0}
+                  tiltX={4}
+                  className="h-full"
+                >
                 <motion.div
                   whileHover={{ y: -4 }}
                   transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
@@ -387,12 +394,14 @@ export function GitHubSection() {
                   </p>
                 </SpotlightCard>
                 </motion.div>
+                </Scroll3DObject>
               </Reveal>
             );
           })}
         </div>
 
         {/* Main Interactive Heatmap Card */}
+        <Scroll3DStage intensity={0.8}>
         <Reveal delay={0.1}>
           <SpotlightCard className="p-5 sm:p-7">
             {/* Header Toolbar */}
@@ -735,6 +744,7 @@ export function GitHubSection() {
             </div>
           </SpotlightCard>
         </Reveal>
+        </Scroll3DStage>
       </div>
     </section>
   );

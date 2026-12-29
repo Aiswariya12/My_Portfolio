@@ -3,6 +3,8 @@ import { flushSync } from 'react-dom';
 import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { CursorAura, ScrollProgress, ScrollToTopRing } from './components/MotionPrimitives';
+import { Space3DBackground } from './components/Space3DBackground';
+import { Scroll3DDepthHud } from './components/Scroll3D';
 import { Hero } from './components/Hero';
 import { TechMarquee } from './components/TechMarquee';
 import { ProjectsSection } from './components/ProjectsSection';
@@ -102,6 +104,9 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+        {/* Live scroll-driven 3D geometric background */}
+        <Space3DBackground theme={theme} />
+
         {/* Subtle tactile paper grain overlay */}
         <div
           aria-hidden="true"
@@ -110,6 +115,7 @@ export default function App() {
 
         <ScrollProgress />
         <CursorAura />
+        <Scroll3DDepthHud />
         <ScrollToTopRing />
 
         <Navbar
@@ -118,7 +124,7 @@ export default function App() {
           onOpenResume={() => setResumeOpen(true)}
         />
 
-        <main>
+        <main className="relative z-10">
           <Hero onOpenResume={() => setResumeOpen(true)} />
           <TechMarquee />
           <ProjectsSection

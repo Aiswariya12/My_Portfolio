@@ -6,7 +6,7 @@ export function TechMarquee() {
   return (
     <section
       aria-label="Core technology stack"
-      className="relative py-7 border-y border-[var(--border)] bg-[var(--bg-subtle)]/55 overflow-hidden"
+      className="relative py-7 border-y border-[var(--border)] bg-[var(--bg-subtle)]/28 backdrop-blur-sm overflow-hidden"
     >
       <div className="marquee-wrapper marquee-mask">
         <div className="animate-marquee flex items-center gap-8 sm:gap-12 pr-8 sm:pr-12">

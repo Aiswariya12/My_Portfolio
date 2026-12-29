@@ -24,7 +24,13 @@ export function Hero({ onOpenResume }) {
   });
   const orbParallaxY = useTransform(scrollYProgress, [0, 1], [0, 90]);
   const orbReverseY = useTransform(scrollYProgress, [0, 1], [0, -70]);
-  const cardParallaxY = useTransform(scrollYProgress, [0, 1], [0, 32]);
+  const headlineY = useTransform(scrollYProgress, [0, 1], [0, -42]);
+  const headlineRotateX = useTransform(scrollYProgress, [0, 1], [0, 10]);
+  const cardParallaxY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+  const cardRotateY = useTransform(scrollYProgress, [0, 1], [0, -9]);
+  const cardRotateX = useTransform(scrollYProgress, [0, 1], [0, 6]);
+  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
+  const statsY = useTransform(scrollYProgress, [0, 1], [0, 26]);
 
   return (
     <section
@@ -49,10 +55,13 @@ export function Hero({ onOpenResume }) {
         />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6" style={{ perspective: '1400px' }}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Editorial Column */}
-          <div className="lg:col-span-7">
+          {/* Left Editorial Column with 3D Scroll Depth */}
+          <motion.div
+            style={{ y: headlineY, rotateX: headlineRotateX, transformStyle: 'preserve-3d' }}
+            className="lg:col-span-7 origin-bottom will-change-transform"
+          >
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -156,15 +165,21 @@ export function Hero({ onOpenResume }) {
                 <span>Resume Preview</span>
               </button>
             </motion.div>
-          </div>
+          </motion.div>
 
-          {/* Right Personal Studio Identity Spotlight */}
+          {/* Right Personal Studio Identity Spotlight with 3D Scroll Pivot */}
           <motion.div
             initial={{ opacity: 0, y: 26, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.78, delay: 0.22, ease: EASE_EDITORIAL }}
-            style={{ y: cardParallaxY }}
-            className="lg:col-span-5"
+            style={{
+              y: cardParallaxY,
+              rotateY: cardRotateY,
+              rotateX: cardRotateX,
+              scale: cardScale,
+              transformStyle: 'preserve-3d',
+            }}
+            className="lg:col-span-5 will-change-transform"
           >
             <HeroSpotlight />
           </motion.div>
@@ -175,6 +190,7 @@ export function Hero({ onOpenResume }) {
           initial={{ opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.54, ease: EASE_EDITORIAL }}
+          style={{ y: statsY }}
           className="mt-14 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
         >
           {heroStats.map((stat, idx) => (

@@ -9,6 +9,7 @@ import {
   TiltFrame,
 } from './MotionPrimitives';
 import { ProjectCardArt } from './ProjectCardArt';
+import { Scroll3DObject } from './Scroll3D';
 
 const filters = ['All', 'Java 17', 'MySQL', 'PostgreSQL'];
 
@@ -96,6 +97,8 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
             {visibleProjects.map((project, idx) => {
               const coreStack = project.techStack.slice(0, 4);
               const extraCount = project.techStack.length - coreStack.length;
+              const tiltDir = idx % 3 === 0 ? 7 : idx % 3 === 2 ? -7 : 0;
+              const depthOffset = idx % 3 === 1 ? 18 : 34;
 
               return (
                 <motion.div
@@ -111,7 +114,8 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
                   }}
                   className="h-full"
                 >
-                  <TiltFrame maxTilt={3.5} className="h-full">
+                  <Scroll3DObject depth={depthOffset} tiltY={tiltDir} tiltX={4.5} className="h-full">
+                    <TiltFrame maxTilt={3.5} className="h-full">
                     <SpotlightCard className="group h-full flex flex-col">
                       {/* Bespoke Browser Frame Visual (Click opens interactive Case Study) */}
                       <button
@@ -201,7 +205,8 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
                         </div>
                       </div>
                     </SpotlightCard>
-                  </TiltFrame>
+                    </TiltFrame>
+                  </Scroll3DObject>
                 </motion.div>
               );
             })}

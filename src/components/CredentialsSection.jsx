@@ -2,12 +2,13 @@ import { motion } from 'framer-motion';
 import { Award, Presentation } from 'lucide-react';
 import { certifications, extracurricular } from '../data/portfolioData';
 import { EASE_EDITORIAL, Reveal, SectionHeader, SpotlightCard } from './MotionPrimitives';
+import { Scroll3DObject } from './Scroll3D';
 
 export function CredentialsSection() {
   return (
     <section
       id="certifications"
-      className="relative py-20 sm:py-28 border-t border-[var(--border)] bg-[var(--bg-subtle)]/35"
+      className="relative py-20 sm:py-28 border-t border-[var(--border)] bg-[var(--bg-subtle)]/18"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeader
@@ -22,6 +23,7 @@ export function CredentialsSection() {
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
             {certifications.map((cert, idx) => (
               <Reveal key={cert.id} delay={idx * 0.07}>
+                <Scroll3DObject depth={18 + idx * 8} tiltY={5} tiltX={3.5}>
                 <motion.div
                   whileHover={{ x: 5, y: -2 }}
                   transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
@@ -45,12 +47,14 @@ export function CredentialsSection() {
                     </div>
                   </SpotlightCard>
                 </motion.div>
+                </Scroll3DObject>
               </Reveal>
             ))}
           </div>
 
           {/* Featured Extracurricular Card */}
           <Reveal delay={0.18} className="lg:col-span-5">
+            <Scroll3DObject depth={30} tiltY={-6} tiltX={4} className="h-full">
             <motion.div
               whileHover={{ y: -4 }}
               transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
@@ -90,6 +94,7 @@ export function CredentialsSection() {
                 </div>
               </SpotlightCard>
             </motion.div>
+            </Scroll3DObject>
           </Reveal>
         </div>
       </div>
