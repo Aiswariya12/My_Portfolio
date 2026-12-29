@@ -269,6 +269,33 @@
   animation: packet-travel 1.8s ease-in-out infinite;
 }
 
+@keyframes slow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-spin {
+  animation: slow-spin 18s linear infinite;
+}
+
+@keyframes drift-chip {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-drift-chip {
+  animation: drift-chip 5.5s ease-in-out infinite;
+}
+
+.animate-drift-chip-delayed {
+  animation: drift-chip 6.4s ease-in-out 1.2s infinite;
+}
+
 /* ============================================
    Ambient Floating Orbs & Infinite Marquee
    ============================================ */
@@ -351,7 +378,10 @@
   .animate-float-slow,
   .animate-float-reverse,
   .animate-marquee,
-  .animate-packet {
+  .animate-packet,
+  .animate-slow-spin,
+  .animate-drift-chip,
+  .animate-drift-chip-delayed {
     animation: none !important;
   }
 

@@ -31,6 +31,7 @@ export const profile = {
   linkedinUrl: 'https://www.linkedin.com/in/aiswariya-pradhan1407',
   githubUrl: 'https://github.com/Aiswariya12',
   githubUsername: 'Aiswariya12',
+  avatarUrl: 'https://avatars.githubusercontent.com/u/183685723?v=4',
   availability: 'Seeking Entry-Level Java Full Stack / Software Developer Role',
   degreeHighlight: 'B.Tech CSE · 2023 – 2027',
   institutionShort: 'Hi-Tech Institute of Technology, Khordha',
