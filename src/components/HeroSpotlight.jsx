@@ -114,8 +114,11 @@ export function HeroSpotlight() {
               style={{ background: 'var(--orb-1)' }}
             />
 
-            {/* Profile Identity Row */}
-            <div className="relative z-10 flex items-center justify-between gap-2 sm:gap-3 pb-4 sm:pb-5 border-b border-[var(--border)]">
+            {/* Profile Identity Row (3D elevated layer) */}
+            <div
+              style={{ transform: 'translateZ(20px)' }}
+              className="relative z-10 flex items-center justify-between gap-2 sm:gap-3 pb-4 sm:pb-5 border-b border-[var(--border)]"
+            >
               <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                 <div className="relative shrink-0">
                   <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl p-[2px] bg-gradient-to-br from-[var(--accent)] via-emerald-400 to-[var(--warm)] shadow-sm">
@@ -179,8 +182,11 @@ export function HeroSpotlight() {
               </div>
             </div>
 
-            {/* Clean 2x2 At-a-Glance Snapshot Grid */}
-            <div className="relative z-10 grid grid-cols-2 gap-2.5 sm:gap-3 my-4 sm:my-5">
+            {/* Clean 2x2 At-a-Glance Snapshot Grid (3D elevated layer) */}
+            <div
+              style={{ transform: 'translateZ(16px)' }}
+              className="relative z-10 grid grid-cols-2 gap-2.5 sm:gap-3 my-4 sm:my-5"
+            >
               {quickTiles.map((tile) => {
                 const Icon = tile.icon;
                 const inner = (
@@ -219,8 +225,11 @@ export function HeroSpotlight() {
               })}
             </div>
 
-            {/* Deployed Live Apps Quick Dock */}
-            <div className="relative z-10 pt-4 border-t border-[var(--border)]">
+            {/* Deployed Live Apps Quick Dock (3D elevated layer) */}
+            <div
+              style={{ transform: 'translateZ(24px)' }}
+              className="relative z-10 pt-4 border-t border-[var(--border)]"
+            >
               <div className="flex items-center justify-between mb-2.5">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
                   <span className="relative flex h-2 w-2">

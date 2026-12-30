@@ -14,10 +14,10 @@
    ============================================ */
 :root {
   --bg: #f7f5f0;
-  --bg-elevated: rgba(255, 255, 255, 0.86);
-  --bg-subtle: rgba(239, 236, 229, 0.78);
-  --bg-glass: rgba(255, 255, 255, 0.74);
-  --bg-glass-strong: rgba(247, 245, 240, 0.88);
+  --bg-elevated: rgba(255, 255, 255, 0.78);
+  --bg-subtle: rgba(239, 236, 229, 0.72);
+  --bg-glass: rgba(255, 255, 255, 0.72);
+  --bg-glass-strong: rgba(247, 245, 240, 0.86);
 
   --ink: #14171a;
   --ink-secondary: #4a515d;
@@ -56,10 +56,10 @@
 
 .dark {
   --bg: #0b0e12;
-  --bg-elevated: rgba(18, 22, 29, 0.8);
-  --bg-subtle: rgba(24, 29, 38, 0.74);
-  --bg-glass: rgba(18, 22, 29, 0.72);
-  --bg-glass-strong: rgba(11, 14, 18, 0.86);
+  --bg-elevated: rgba(16, 21, 28, 0.72);
+  --bg-subtle: rgba(24, 29, 38, 0.68);
+  --bg-glass: rgba(16, 21, 28, 0.68);
+  --bg-glass-strong: rgba(11, 14, 18, 0.82);
 
   --ink: #f3f0e8;
   --ink-secondary: #b0b7c3;
