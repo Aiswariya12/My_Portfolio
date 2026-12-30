@@ -82,10 +82,11 @@ export function Scroll3DObject({
     restDelta: 0.001,
   });
 
-  const factor = compact ? 0.35 : 1;
-  const y = useTransform(smooth, [0, 0.38, 0.65, 1], [depth * factor, 0, 0, -depth * 0.5 * factor]);
-  const rotateY = useTransform(smooth, [0, 0.36, 0.68, 1], [tiltY * factor, 0, 0, -tiltY * 0.45 * factor]);
-  const rotateX = useTransform(smooth, [0, 0.36, 0.68, 1], [tiltX * factor, 0, 0, -tiltX * 0.45 * factor]);
+  const factor = compact ? 0.32 : 1;
+  // Wide flat reading sweet spot (0.24 -> 0.76) so sibling cards lock dead-level when viewed
+  const y = useTransform(smooth, [0, 0.24, 0.76, 1], [depth * factor, 0, 0, -depth * 0.4 * factor]);
+  const rotateY = useTransform(smooth, [0, 0.24, 0.76, 1], [tiltY * factor, 0, 0, -tiltY * 0.35 * factor]);
+  const rotateX = useTransform(smooth, [0, 0.24, 0.76, 1], [tiltX * factor, 0, 0, -tiltX * 0.35 * factor]);
 
   return (
     <div ref={ref} style={{ perspective: '1100px' }} className={className}>

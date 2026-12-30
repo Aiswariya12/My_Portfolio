@@ -13,10 +13,10 @@ import { floatingHeroBadges, profile } from '../data/portfolioData';
 import { EASE_EDITORIAL, MagneticButton, TiltFrame } from './MotionPrimitives';
 
 const badgePositions = [
-  'hidden sm:flex -top-4 -left-3 lg:-left-4 xl:-left-8 animate-drift-chip',
-  'hidden sm:flex top-10 -right-2 lg:-right-2 xl:-right-6 animate-drift-chip-delayed',
-  'hidden sm:flex bottom-14 -left-3 lg:-left-4 xl:-left-7 animate-drift-chip-delayed',
-  'hidden sm:flex -bottom-4 right-4 xl:right-6 animate-drift-chip',
+  'hidden sm:flex -top-3.5 left-2 lg:-left-3 xl:-left-6 animate-drift-chip',
+  'hidden sm:flex top-8 -right-1 lg:-right-2 xl:-right-5 animate-drift-chip-delayed',
+  'hidden sm:flex bottom-16 -left-2 lg:-left-3 xl:-left-6 animate-drift-chip-delayed',
+  'hidden sm:flex -bottom-3.5 right-4 xl:right-5 animate-drift-chip',
 ];
 
 export function Hero({ onOpenResume }) {
@@ -36,7 +36,7 @@ export function Hero({ onOpenResume }) {
     <section
       id="home"
       ref={heroRef}
-      className="relative min-h-screen flex items-center pt-28 pb-16 sm:pt-32 sm:pb-20 overflow-hidden"
+      className="relative min-h-screen flex items-center pt-24 pb-14 sm:pt-32 sm:pb-20 overflow-hidden"
     >
       <div
         className="relative z-10 mx-auto max-w-6xl w-full px-4 sm:px-6"
@@ -107,12 +107,12 @@ export function Hero({ onOpenResume }) {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.44, ease: EASE_EDITORIAL }}
-              className="mt-8 flex flex-wrap items-center gap-3"
+              className="mt-7 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3"
             >
               <MagneticButton
                 as="a"
                 href="#projects"
-                className="btn-shimmer group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-6 py-3 text-sm font-bold text-[#061B2C] shadow-[var(--shadow-glow)] hover:brightness-105 transition-all"
+                className="btn-shimmer group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-4 sm:px-6 py-2.5 sm:py-3 text-[13px] sm:text-sm font-bold text-[#061B2C] shadow-[var(--shadow-glow)] hover:brightness-105 transition-all whitespace-nowrap"
               >
                 <span>Explore My Projects</span>
                 <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -121,7 +121,7 @@ export function Hero({ onOpenResume }) {
               <MagneticButton
                 type="button"
                 onClick={onOpenResume}
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] backdrop-blur-md px-5 py-3 text-sm font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] backdrop-blur-md px-4 sm:px-5 py-2.5 sm:py-3 text-[13px] sm:text-sm font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
               >
                 <Download className="h-4 w-4" />
                 <span>Download Resume</span>
@@ -129,7 +129,7 @@ export function Hero({ onOpenResume }) {
 
               <a
                 href="#contact"
-                className="inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-semibold text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-sm font-semibold text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
               >
                 <Mail className="h-4 w-4" />
                 <span>Let’s Connect</span>

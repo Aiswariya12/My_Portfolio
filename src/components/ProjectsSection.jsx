@@ -33,7 +33,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
   return (
     <section
       id="projects"
-      className="relative py-20 sm:py-28 border-t border-[var(--border)]"
+      className="section-divider relative py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-14">
@@ -147,7 +147,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
                             {project.subtitle}
                           </p>
 
-                          <p className="mt-3 text-[13.5px] leading-[1.64] text-[var(--ink-muted)]">
+                          <p className="mt-3 text-[13.5px] leading-[1.64] text-[var(--ink-muted)] line-clamp-4 min-h-[5.5rem]">
                             {project.summary}
                           </p>
 

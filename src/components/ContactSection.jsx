@@ -55,7 +55,7 @@ export function ContactSection({ onNotify }) {
   return (
     <section
       id="contact"
-      className="relative py-20 sm:py-28 border-t border-[var(--border)] overflow-hidden"
+      className="section-divider relative py-20 sm:py-28 overflow-hidden"
     >
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeader
@@ -210,7 +210,7 @@ export function ContactSection({ onNotify }) {
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
                         placeholder="Your name"
-                        className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25 focus:outline-none transition-all"
                       />
                     </div>
                     <div>
@@ -226,7 +226,7 @@ export function ContactSection({ onNotify }) {
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
                         placeholder="you@company.com"
-                        className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25 focus:outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -244,7 +244,7 @@ export function ContactSection({ onNotify }) {
                       value={form.subject}
                       onChange={(e) => setForm({ ...form, subject: e.target.value })}
                       placeholder="Java Full Stack Role / Collaboration"
-                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25 focus:outline-none transition-all"
                     />
                   </div>
 
@@ -261,7 +261,7 @@ export function ContactSection({ onNotify }) {
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
                       placeholder="Tell me about the opportunity, project, or idea..."
-                      className="w-full resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none transition-colors"
+                      className="w-full resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)]/55 px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/25 focus:outline-none transition-all"
                     />
                   </div>
 

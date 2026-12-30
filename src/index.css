@@ -210,6 +210,60 @@
 }
 
 /* ============================================
+   Fading Aqua Horizon Section Dividers
+   ============================================ */
+.section-divider {
+  position: relative;
+}
+
+.section-divider::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(88%, 1120px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(8, 126, 171, 0.24) 24%,
+    rgba(55, 214, 208, 0.42) 50%,
+    rgba(8, 126, 171, 0.24) 76%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.dark .section-divider::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(55, 214, 208, 0.14) 22%,
+    rgba(165, 243, 229, 0.34) 50%,
+    rgba(55, 214, 208, 0.14) 78%,
+    transparent
+  );
+}
+
+/* Soft filmic underwater edge vignette over the 3D canvas */
+.ocean-vignette {
+  background: radial-gradient(
+    ellipse 95% 88% at 50% 45%,
+    transparent 52%,
+    rgba(4, 17, 29, 0.42) 100%
+  );
+}
+
+:root:not(.dark) .ocean-vignette {
+  background: radial-gradient(
+    ellipse 98% 92% at 50% 45%,
+    transparent 62%,
+    rgba(8, 126, 171, 0.1) 100%
+  );
+}
+
+/* ============================================
    Holographic Sheen for Certificate Cards
    ============================================ */
 .holo-card {

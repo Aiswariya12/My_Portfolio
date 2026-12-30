@@ -23,7 +23,7 @@ export function ExperienceSection() {
   return (
     <section
       id="experience"
-      className="relative py-20 sm:py-28 border-t border-[var(--border)]"
+      className="section-divider relative py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Part 1: Internship — Research Station Card */}
