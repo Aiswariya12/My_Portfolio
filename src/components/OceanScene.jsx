@@ -254,6 +254,117 @@ function SeabedTerrain({ isDark }) {
   );
 }
 
+/* Distant Atmospheric Underwater Reef / Rock Ridge Silhouettes */
+function DistantReef({ isDark }) {
+  const formations = useMemo(
+    () => [
+      { pos: [-9.8, -8.8, -11.5], scale: [3.2, 2.2, 2.4], rot: [0.1, 0.5, 0.08] },
+      { pos: [-6.4, -9.3, -12.8], scale: [2.4, 1.5, 1.9], rot: [-0.08, 1.2, -0.05] },
+      { pos: [8.8, -8.6, -12.2], scale: [3.5, 2.6, 2.5], rot: [0.06, -0.7, -0.08] },
+      { pos: [5.4, -9.4, -13.6], scale: [2.2, 1.4, 1.8], rot: [0.05, 0.9, 0.04] },
+      { pos: [0.5, -9.6, -15.5], scale: [4.8, 1.8, 2.2], rot: [0.0, 0.3, 0.0] },
+    ],
+    []
+  );
+
+  const color = isDark ? '#061f31' : '#7eaec4';
+
+  return (
+    <group>
+      {formations.map((f, i) => (
+        <mesh key={i} position={f.pos} scale={f.scale} rotation={f.rot}>
+          <dodecahedronGeometry args={[1, 1]} />
+          <meshStandardMaterial
+            color={color}
+            roughness={0.95}
+            metalness={0.05}
+            flatShading
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/* Graceful Distant Manta Ray with Sinusoidal Wing Undulation */
+function GlidingManta({ isDark }) {
+  const groupRef = useRef();
+
+  const { geometry, basePos } = useMemo(() => {
+    const geo = new THREE.PlaneGeometry(3.8, 2.2, 24, 12);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    // Sculpt smooth diamond/wing silhouette tapering backward into a slender tail
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i); // -1.9 .. 1.9 wingspan
+      const z = pos.getZ(i); // -1.1 .. 1.1 nose->tail
+      const absX = Math.abs(x) / 1.9;
+      // Narrow wingtips as absX approaches 1
+      const zShape = z * (1 - Math.pow(absX, 1.35) * 0.72) + Math.pow(absX, 1.6) * 0.45;
+      // Slight dorsal arch along spine
+      const arch = Math.cos(absX * Math.PI * 0.5) * 0.14 * (1 - Math.abs(z) / 1.2);
+      pos.setZ(i, zShape);
+      pos.setY(i, arch);
+    }
+    geo.computeVertexNormals();
+    return { geometry: geo, basePos: new Float32Array(pos.array) };
+  }, []);
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    const pos = geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const bx = basePos[i * 3];
+      const by = basePos[i * 3 + 1];
+      const bz = basePos[i * 3 + 2];
+      const wingDist = Math.abs(bx) / 1.9;
+      const flap = Math.sin(t * 1.45 - wingDist * 2.6 - bz * 0.5) * 0.38 * Math.pow(wingDist, 1.3);
+      pos.setY(i, by + flap);
+    }
+    pos.needsUpdate = true;
+
+    if (groupRef.current) {
+      const orbit = t * 0.085 + 0.9;
+      const rx = 8.4;
+      const rz = 4.6;
+      const x = Math.cos(orbit) * rx;
+      const z = -9.5 + Math.sin(orbit) * rz;
+      const y = -4.2 + Math.sin(t * 0.25) * 0.55;
+      groupRef.current.position.set(x, y, z);
+      const dx = -Math.sin(orbit) * rx;
+      const dz = Math.cos(orbit) * rz;
+      groupRef.current.rotation.y = Math.atan2(dx, dz) + Math.PI;
+      groupRef.current.rotation.z = Math.sin(t * 0.25) * 0.07;
+    }
+  });
+
+  return (
+    <group ref={groupRef} scale={0.78}>
+      <mesh geometry={geometry}>
+        <meshStandardMaterial
+          color={isDark ? '#1c4d64' : '#3d7995'}
+          roughness={0.55}
+          metalness={0.28}
+          transparent
+          opacity={isDark ? 0.55 : 0.36}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+      {/* Slender whip tail */}
+      <mesh position={[0, 0.02, 1.45]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.028, 0.005, 1.7, 6]} />
+        <meshStandardMaterial
+          color={isDark ? '#173f54' : '#2f6a86'}
+          transparent
+          opacity={isDark ? 0.5 : 0.32}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 /* ========================================================
    3. Volumetric Underwater God-Rays (Soft Shader Falloff)
    ======================================================== */
@@ -650,13 +761,24 @@ function RealisticFishSchool({ count = 12, isDark }) {
     return g;
   }, []);
 
+  // Side pectoral fin silhouette
+  const pectoralGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.quadraticCurveTo(0.18, -0.05, 0.28, -0.14);
+    shape.quadraticCurveTo(0.12, -0.16, 0, -0.08);
+    shape.closePath();
+    return new THREE.ShapeGeometry(shape);
+  }, []);
+
   useEffect(() => {
     return () => {
       bodyGeo.dispose();
       tailGeo.dispose();
       dorsalGeo.dispose();
+      pectoralGeo.dispose();
     };
-  }, [bodyGeo, tailGeo, dorsalGeo]);
+  }, [bodyGeo, tailGeo, dorsalGeo, pectoralGeo]);
 
   const fishMeta = useMemo(
     () =>
@@ -740,6 +862,22 @@ function RealisticFishSchool({ count = 12, isDark }) {
               side={THREE.DoubleSide}
             />
           </mesh>
+          <mesh geometry={pectoralGeo} position={[0.08, -0.04, 0.14]} rotation={[0.25, -0.45, -0.35]}>
+            <meshStandardMaterial
+              color={finColor}
+              transparent
+              opacity={isDark ? 0.38 : 0.3}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          <mesh geometry={pectoralGeo} position={[-0.08, -0.04, 0.14]} rotation={[0.25, Math.PI + 0.45, 0.35]}>
+            <meshStandardMaterial
+              color={finColor}
+              transparent
+              opacity={isDark ? 0.38 : 0.3}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
         </group>
       ))}
     </group>
@@ -785,9 +923,11 @@ function PhysicsBubbles({ count = 42, isDark }) {
       if (b.y > 9) b.y = -11;
       const wx = Math.sin(t * b.wobbleFreq + b.phase) * b.wobbleAmp;
       const wz = Math.cos(t * b.wobbleFreq * 0.8 + b.phase) * b.wobbleAmp * 0.6;
+      // Boyle's law inspired expansion: bubbles grow subtly as pressure drops near the surface
+      const expansion = 1 + Math.max(0, (b.y + 11) / 20) * 0.32;
+      const rad = b.r * expansion;
       dummy.position.set(b.x0 + wx, b.y, b.z + wz);
-      // Slight oblate squash on rising water bubble
-      dummy.scale.set(b.r * 1.06, b.r * 0.94, b.r * 1.06);
+      dummy.scale.set(rad * 1.07, rad * 0.93, rad * 1.07);
       dummy.updateMatrix();
       instRef.current.setMatrixAt(i, dummy.matrix);
     });
@@ -881,7 +1021,7 @@ function MarineSnow({ count = 160, isDark }) {
 /* ========================================================
    Cinematic Scroll-Triggered Camera Journey & Depth Fog
    ======================================================== */
-function OceanRig({ scrollRef, mouseRef, isDark }) {
+function OceanRig({ scrollRef, mouseRef, isDark, shimmerLightRef }) {
   const { camera, scene } = useThree();
   const cShallow = useMemo(() => new THREE.Color('#083854'), []);
   const cMid = useMemo(() => new THREE.Color('#061D30'), []);
@@ -890,23 +1030,35 @@ function OceanRig({ scrollRef, mouseRef, isDark }) {
   const lDeep = useMemo(() => new THREE.Color('#C8E4F1'), []);
   const workColor = useMemo(() => new THREE.Color(), []);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
+    const t = clock.getElapsedTime();
     const ease = 1 - Math.exp(-3.4 * dt);
     const s = scrollRef.current;
 
     // Gentle cinematic dive trajectory from Surface -> Midwater -> Research Seabed -> Abyss
-    const targetX = mouseRef.current.x * 0.6 + Math.sin(s * Math.PI * 1.3) * 0.45;
-    const targetY = 0.25 - s * 4.5 + mouseRef.current.y * 0.32;
-    const targetZ = 7.6 - Math.sin(s * Math.PI) * 1.1;
+    const targetX = mouseRef.current.x * 0.6 + Math.sin(s * Math.PI * 1.3) * 0.5;
+    const targetY = 0.25 - s * 5.1 + mouseRef.current.y * 0.34;
+    const targetZ = 7.6 - Math.sin(s * Math.PI) * 1.25;
 
     camera.position.x += (targetX - camera.position.x) * ease;
     camera.position.y += (targetY - camera.position.y) * ease;
     camera.position.z += (targetZ - camera.position.z) * ease;
 
     // Subtle upward tilt at Hero looking toward Snell's window, leveling off as you descend
-    const lookY = 0.65 - s * 5.2;
+    const lookY = 0.65 - s * 5.7;
     camera.lookAt(mouseRef.current.x * 0.25, lookY, -3.5);
+    // Subtle cinematic banking roll as the camera curves laterally through the water
+    camera.rotation.z += Math.sin(s * Math.PI * 1.4) * 0.012 - camera.rotation.z * 0.06;
+
+    // Dynamic caustic sunlight flicker washing across PBR Bathysphere & metallic fish
+    if (shimmerLightRef.current) {
+      shimmerLightRef.current.intensity =
+        (isDark ? 1.45 : 0.85) +
+        Math.sin(t * 2.1) * 0.22 +
+        Math.cos(t * 1.37) * 0.14;
+      shimmerLightRef.current.position.x = 3.2 + Math.sin(t * 0.6) * 0.9;
+    }
 
     if (isDark) {
       if (s < 0.5) workColor.lerpColors(cShallow, cMid, s * 2);
@@ -922,6 +1074,8 @@ function OceanRig({ scrollRef, mouseRef, isDark }) {
 }
 
 function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
+  const shimmerLightRef = useRef();
+
   return (
     <>
       <fogExp2
@@ -929,7 +1083,7 @@ function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
         args={[isDark ? '#061B2C' : '#DCEFF8', isDark ? 0.056 : 0.042]}
       />
 
-      {/* Cinematic 3-point Underwater Lighting */}
+      {/* Cinematic 3-point Dynamic Underwater Lighting */}
       <hemisphereLight
         args={[isDark ? '#8EE3EB' : '#EBF8FD', isDark ? '#04121E' : '#85BACF', isDark ? 0.9 : 1.15]}
       />
@@ -939,18 +1093,26 @@ function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
         color={isDark ? '#DDF6FA' : '#FFFFFF'}
       />
       <pointLight
+        ref={shimmerLightRef}
         position={[3.2, 0.5, 1.5]}
-        intensity={isDark ? 1.4 : 0.8}
+        intensity={isDark ? 1.45 : 0.85}
         color="#6CE0E0"
-        distance={14}
+        distance={16}
         decay={2}
       />
 
-      <OceanRig scrollRef={scrollRef} mouseRef={mouseRef} isDark={isDark} />
+      <OceanRig
+        scrollRef={scrollRef}
+        mouseRef={mouseRef}
+        isDark={isDark}
+        shimmerLightRef={shimmerLightRef}
+      />
       <OceanSurface isDark={isDark} />
       <SeabedTerrain isDark={isDark} />
+      <DistantReef isDark={isDark} />
       <VolumetricRays isDark={isDark} />
       <BathysphereBeacon scrollRef={scrollRef} isDark={isDark} isMobile={isMobile} />
+      {!isMobile && <GlidingManta isDark={isDark} />}
 
       {/* Naturalistic Fresnel-shaded jellyfish framed cleanly on both portrait mobile & desktop */}
       <RealisticJellyfish
@@ -1001,6 +1163,7 @@ export function OceanScene({ theme }) {
   const isDark = theme === 'dark';
   const [webglOk, setWebglOk] = useState(true);
   const [paused, setPaused] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const scrollRef = useRef(0);
   const mouseRef = useRef({ x: 0, y: 0 });
@@ -1023,14 +1186,18 @@ export function OceanScene({ theme }) {
       mouseRef.current.y = -(e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
     };
 
+    const onVisibility = () => setTabHidden(document.hidden);
+
     onScroll();
     window.addEventListener('resize', checkMobile, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('resize', checkMobile);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
@@ -1060,7 +1227,7 @@ export function OceanScene({ theme }) {
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 1.08,
             }}
-            frameloop={paused ? 'demand' : 'always'}
+            frameloop={paused || tabHidden ? 'demand' : 'always'}
           >
             <UnderwaterWorld
               scrollRef={scrollRef}

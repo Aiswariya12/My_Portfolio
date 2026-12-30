@@ -58,20 +58,22 @@ export function Hero({ onOpenResume }) {
               <span>{profile.heroEyebrow}</span>
             </motion.div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.72, delay: 0.08, ease: EASE_EDITORIAL }}
-              className="text-[2.05rem] min-[360px]:text-[2.35rem] min-[410px]:text-[2.85rem] sm:text-6xl lg:text-[4.15rem] font-extrabold tracking-[-0.036em] leading-[1.04] text-[var(--ink)] uppercase"
-            >
-              {profile.firstName}{' '}
-              <span
-                className="block sm:inline font-normal italic normal-case bg-gradient-to-r from-[#064B6B] via-[#087EAB] to-[#0E9C98] dark:from-[#37D6D0] dark:via-[#A5F3E5] dark:to-[#37D6D0] bg-clip-text text-transparent"
-                style={{ fontFamily: 'var(--font-serif)' }}
+            <div className="overflow-hidden">
+              <motion.h1
+                initial={{ y: '100%', opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.1, ease: EASE_EDITORIAL }}
+                className="text-[2.05rem] min-[360px]:text-[2.35rem] min-[410px]:text-[2.85rem] sm:text-6xl lg:text-[4.15rem] font-extrabold tracking-[-0.036em] leading-[1.04] text-[var(--ink)] uppercase"
               >
-                {profile.lastName}
-              </span>
-            </motion.h1>
+                {profile.firstName}{' '}
+                <span
+                  className="block sm:inline font-normal italic normal-case bg-gradient-to-r from-[#064B6B] via-[#087EAB] to-[#0E9C98] dark:from-[#37D6D0] dark:via-[#A5F3E5] dark:to-[#37D6D0] bg-clip-text text-transparent"
+                  style={{ fontFamily: 'var(--font-serif)' }}
+                >
+                  {profile.lastName}
+                </span>
+              </motion.h1>
+            </div>
 
             <motion.p
               initial={{ opacity: 0, y: 18 }}
@@ -154,15 +156,17 @@ export function Hero({ onOpenResume }) {
             style={{ y: podY, rotateY: podRotateY, transformStyle: 'preserve-3d' }}
             className="lg:col-span-5 relative mx-auto w-full max-w-[380px] lg:max-w-[400px] will-change-transform"
           >
-            {/* Four requested floating technology badges */}
+            {/* Four requested floating technology badges with subtle interactive lift */}
             {floatingHeroBadges.map((badge, idx) => (
-              <div
+              <motion.div
                 key={badge}
-                className={`${badgePositions[idx]} absolute z-20 items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--bg-glass-strong)] backdrop-blur-xl px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-ink)] shadow-[0_8px_28px_rgba(4,17,29,0.35)]`}
+                whileHover={{ scale: 1.08, y: -4 }}
+                transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
+                className={`${badgePositions[idx]} absolute z-20 items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--bg-glass-strong)] backdrop-blur-xl px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-ink)] shadow-[0_8px_28px_rgba(4,17,29,0.35)] hover:border-[var(--accent)]`}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_#37D6D0]" />
                 <span>{badge}</span>
-              </div>
+              </motion.div>
             ))}
 
             <TiltFrame maxTilt={4.5}>
