@@ -2,6 +2,13 @@ import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Pause, Play, Waves } from 'lucide-react';
+import {
+  createBokehTexture,
+  createBrushedMetalTextures,
+  createContactShadowTexture,
+  createRockBumpTexture,
+  createUnderwaterEnvMap,
+} from '../utils/oceanTextures';
 
 /* ErrorBoundary protects page if WebGL fails or context is lost */
 class WebGLErrorBoundary extends Component {
@@ -169,22 +176,35 @@ const seabedFragmentShader = /* glsl */ `
   varying float vElev;
   varying float vDepth;
 
-  float caustic(vec2 p, float t) {
-    float a = sin(p.x * 1.4 + t * 0.8 + cos(p.y * 1.2 - t * 0.6));
-    float b = cos(p.y * 1.7 - t * 0.7 + sin(p.x * 1.3 + t * 0.5));
-    float c = sin((p.x + p.y) * 1.1 + t * 0.55);
-    float val = abs(a + b + c) / 3.0;
-    return pow(clamp(1.0 - val, 0.0, 1.0), 3.6);
+  // Dual-layer Voronoi-style interference caustics
+  float causticLayer(vec2 uv, float t) {
+    vec2 p = mod(uv * 6.28318, 6.28318) - 250.0;
+    vec2 i = vec2(p);
+    float c = 1.0;
+    float inten = 0.0052;
+    for (int n = 0; n < 3; n++) {
+      float time = t * (1.0 - (3.2 / float(n + 1)));
+      i = p + vec2(cos(time - i.x) + sin(time + i.y), sin(time - i.y) + cos(time + i.x));
+      c += 1.0 / length(vec2(p.x / (sin(i.x + time) / inten), p.y / (cos(i.y + time) / inten)));
+    }
+    c /= 3.0;
+    c = 1.16 - pow(c, 1.35);
+    return clamp(pow(abs(c), 7.5), 0.0, 1.0);
   }
 
   void main() {
-    float c1 = caustic(vUv * 12.0, uTime * 0.9);
-    float c2 = caustic(vUv * 16.5 + vec2(3.1, -1.7), -uTime * 0.72);
-    float c = clamp(c1 * 0.65 + c2 * 0.55, 0.0, 1.0);
+    // High-frequency procedural sand ripple shading + trough ambient occlusion
+    float ripple = sin(vUv.x * 68.0 + sin(vUv.y * 18.0) * 1.4) * 0.5 + 0.5;
+    float microGrain = fract(sin(dot(floor(vUv * 420.0), vec2(12.9898, 78.233))) * 43758.5453);
+    float ao = mix(0.66, 1.0, smoothstep(-0.75, 0.45, vElev)) * mix(0.88, 1.0, ripple);
 
-    vec3 sandDark = vec3(0.025, 0.11, 0.175);
-    vec3 ridgeDark = vec3(0.05, 0.21, 0.30);
-    vec3 sandLight = vec3(0.68, 0.84, 0.91);
+    float c1 = causticLayer(vUv * 3.8, uTime * 0.55);
+    float c2 = causticLayer(vUv * 5.2 + vec2(0.4, 0.7), -uTime * 0.42);
+    float c = clamp(c1 * 0.72 + c2 * 0.48, 0.0, 1.0);
+
+    vec3 sandDark = vec3(0.028, 0.115, 0.175);
+    vec3 ridgeDark = vec3(0.058, 0.225, 0.315);
+    vec3 sandLight = vec3(0.65, 0.81, 0.89);
     vec3 ridgeLight = vec3(0.79, 0.91, 0.96);
 
     vec3 base = mix(
@@ -193,16 +213,19 @@ const seabedFragmentShader = /* glsl */ `
       uDark
     );
 
-    vec3 causticTint = mix(vec3(0.95, 1.0, 1.0), vec3(0.45, 0.89, 0.9), uDark);
-    vec3 col = base + causticTint * c * mix(0.24, 0.32, uDark);
+    base *= ao;
+    base += (microGrain - 0.5) * 0.025;
 
-    // Seamless atmospheric distance fade into ocean fog
-    float fogFactor = smoothstep(4.5, 24.0, vDepth);
-    vec3 fogCol = mix(vec3(0.8, 0.9, 0.95), vec3(0.02, 0.08, 0.14), uDark);
+    vec3 causticTint = mix(vec3(0.95, 1.0, 1.0), vec3(0.48, 0.9, 0.92), uDark);
+    vec3 col = base + causticTint * c * mix(0.26, 0.38, uDark) * ao;
+
+    // Seamless atmospheric perspective fade into ocean fog
+    float fogFactor = smoothstep(5.0, 24.5, vDepth);
+    vec3 fogCol = mix(vec3(0.8, 0.9, 0.95), vec3(0.018, 0.075, 0.125), uDark);
     col = mix(col, fogCol, fogFactor);
 
     float alpha = 1.0 - smoothstep(0.32, 0.52, length(vUv - 0.5));
-    gl_FragColor = vec4(col, alpha * (1.0 - fogFactor * 0.55));
+    gl_FragColor = vec4(col, alpha * (1.0 - fogFactor * 0.52));
   }
 `;
 
@@ -254,7 +277,7 @@ function SeabedTerrain({ isDark }) {
   );
 }
 
-/* Distant Atmospheric Underwater Reef / Rock Ridge Silhouettes */
+/* Distant Atmospheric Underwater Reef + Baked AO Contact Shadows + Rock Bump Texture */
 function DistantReef({ isDark }) {
   const formations = useMemo(
     () => [
@@ -267,22 +290,121 @@ function DistantReef({ isDark }) {
     []
   );
 
-  const color = isDark ? '#061f31' : '#7eaec4';
+  const rockBump = useMemo(() => createRockBumpTexture(), []);
+  const aoTex = useMemo(() => createContactShadowTexture(), []);
+
+  useEffect(() => {
+    return () => {
+      rockBump.dispose();
+      aoTex.dispose();
+    };
+  }, [rockBump, aoTex]);
+
+  const color = isDark ? '#092438' : '#7ba9bf';
 
   return (
     <group>
       {formations.map((f, i) => (
-        <mesh key={i} position={f.pos} scale={f.scale} rotation={f.rot}>
-          <dodecahedronGeometry args={[1, 1]} />
-          <meshStandardMaterial
-            color={color}
-            roughness={0.95}
-            metalness={0.05}
-            flatShading
-          />
-        </mesh>
+        <group key={i}>
+          <mesh position={f.pos} scale={f.scale} rotation={f.rot}>
+            <dodecahedronGeometry args={[1, 2]} />
+            <meshStandardMaterial
+              color={color}
+              bumpMap={rockBump}
+              bumpScale={0.14}
+              roughness={0.88}
+              metalness={0.08}
+            />
+          </mesh>
+          {/* Ambient occlusion contact shadow grounding boulder onto rippled seabed */}
+          <mesh
+            position={[f.pos[0], -9.45, f.pos[2]]}
+            rotation={[-Math.PI / 2, 0, 0]}
+            scale={[f.scale[0] * 2.7, f.scale[2] * 2.7, 1]}
+          >
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial
+              map={aoTex}
+              transparent
+              opacity={isDark ? 0.65 : 0.32}
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
       ))}
     </group>
+  );
+}
+
+/* Gentle Swaying Deep-Sea Kelp / Seagrass Clusters (Instanced PBR) */
+function KelpForest({ count = 26, isDark }) {
+  const instRef = useRef();
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  const bladeGeo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(0.16, 2.8, 1, 8);
+    g.translate(0, 1.4, 0); // Pivot at seabed root
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      const taper = 1 - Math.pow(y / 2.8, 1.2) * 0.85;
+      pos.setX(i, pos.getX(i) * taper);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, []);
+
+  const stalks = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => {
+        const side = i % 2 === 0 ? -1 : 1;
+        const rand = (s) => {
+          const x = Math.sin((i + 1) * s * 12.9898) * 43758.5453;
+          return x - Math.floor(x);
+        };
+        return {
+          x: side * (5.2 + rand(1.9) * 5.6),
+          z: -9.5 - rand(3.3) * 4.5,
+          y: -9.65,
+          h: 0.72 + rand(5.1) * 0.9,
+          rotY: rand(7.3) * Math.PI,
+          phase: rand(9.7) * Math.PI * 2,
+          speed: 0.7 + rand(4.1) * 0.55,
+        };
+      }),
+    [count]
+  );
+
+  useEffect(() => () => bladeGeo.dispose(), [bladeGeo]);
+
+  useFrame(({ clock }) => {
+    if (!instRef.current) return;
+    const t = clock.getElapsedTime();
+    stalks.forEach((s, i) => {
+      dummy.position.set(s.x, s.y, s.z);
+      dummy.rotation.set(
+        Math.sin(t * s.speed * 0.7 + s.phase) * 0.14,
+        s.rotY,
+        Math.cos(t * s.speed + s.phase) * 0.2
+      );
+      dummy.scale.set(1, s.h, 1);
+      dummy.updateMatrix();
+      instRef.current.setMatrixAt(i, dummy.matrix);
+    });
+    instRef.current.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={instRef} args={[bladeGeo, null, count]}>
+      <meshStandardMaterial
+        color={isDark ? '#0e4954' : '#3a8896'}
+        roughness={0.62}
+        metalness={0.1}
+        transparent
+        opacity={isDark ? 0.62 : 0.42}
+        side={THREE.DoubleSide}
+      />
+    </instancedMesh>
   );
 }
 
@@ -464,6 +586,13 @@ function BathysphereBeacon({ scrollRef, isDark, isMobile }) {
   const rootRef = useRef();
   const rotorRef = useRef();
   const coreRef = useRef();
+  const metalMaps = useMemo(() => createBrushedMetalTextures(), []);
+
+  useEffect(() => {
+    return () => {
+      metalMaps.bumpMap.dispose();
+    };
+  }, [metalMaps]);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -495,32 +624,49 @@ function BathysphereBeacon({ scrollRef, isDark, isMobile }) {
 
   return (
     <group ref={rootRef} position={[2.75, 0.2, -2.2]}>
-      {/* Thick PBR optical glass sphere dome */}
+      {/* Thick PBR optical glass sphere dome (seawater IOR 1.333 + HDR reflections) */}
       <mesh>
         <sphereGeometry args={[1.45, 48, 48]} />
         <meshPhysicalMaterial
           color={isDark ? '#70cbd8' : '#bce8f0'}
           transparent
-          opacity={isDark ? 0.22 : 0.28}
-          roughness={0.08}
+          opacity={isDark ? 0.24 : 0.3}
+          roughness={0.05}
           metalness={0.08}
+          ior={1.333}
           clearcoat={1}
-          clearcoatRoughness={0.06}
-          reflectivity={0.95}
+          clearcoatRoughness={0.04}
+          reflectivity={1}
+          envMapIntensity={isDark ? 1.85 : 1.4}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Brushed titanium equatorial structural ring */}
+      {/* Brushed titanium equatorial structural ring with procedural bump & roughness */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.48, 0.055, 18, 96]} />
-        <meshStandardMaterial color={metalColor} metalness={0.88} roughness={0.28} />
+        <meshStandardMaterial
+          color={metalColor}
+          metalness={0.9}
+          roughness={0.32}
+          bumpMap={metalMaps.bumpMap}
+          bumpScale={0.02}
+          roughnessMap={metalMaps.roughnessMap}
+          envMapIntensity={1.65}
+        />
       </mesh>
 
       {/* Brushed titanium meridian arch */}
       <mesh rotation={[0, 0.4, 0]}>
         <torusGeometry args={[1.48, 0.032, 14, 96]} />
-        <meshStandardMaterial color={metalColor} metalness={0.86} roughness={0.3} />
+        <meshStandardMaterial
+          color={metalColor}
+          metalness={0.88}
+          roughness={0.3}
+          bumpMap={metalMaps.bumpMap}
+          bumpScale={0.015}
+          envMapIntensity={1.55}
+        />
       </mesh>
 
       {/* Gyroscopic navigation ring */}
@@ -940,11 +1086,14 @@ function PhysicsBubbles({ count = 42, isDark }) {
       <meshPhysicalMaterial
         color={isDark ? '#CFF6F2' : '#FFFFFF'}
         transparent
-        opacity={isDark ? 0.34 : 0.42}
-        roughness={0.05}
-        metalness={0.12}
+        opacity={isDark ? 0.36 : 0.46}
+        roughness={0.04}
+        metalness={0.14}
+        ior={1.333}
         clearcoat={1}
+        clearcoatRoughness={0.02}
         reflectivity={1}
+        envMapIntensity={2.0}
         depthWrite={false}
       />
     </instancedMesh>
@@ -1016,6 +1165,70 @@ function MarineSnow({ count = 160, isDark }) {
       />
     </points>
   );
+}
+
+/* Soft Optical Lens Bokeh Disks (Foreground/Far Cinematic Depth of Field) */
+function OpticalBokeh({ count = 18, isDark }) {
+  const pointsRef = useRef();
+  const bokehTex = useMemo(() => createBokehTexture(), []);
+
+  const positions = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const rand = (s) => {
+        const x = Math.sin((i + 1) * s * 17.31) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      pos[i * 3] = (rand(1.3) - 0.5) * 16;
+      pos[i * 3 + 1] = (rand(2.7) - 0.5) * 16;
+      // Place intentionally near camera lens (+2..+4.2) for authentic out-of-focus bokeh
+      pos[i * 3 + 2] = 1.6 + rand(4.9) * 3.1;
+    }
+    return pos;
+  }, [count]);
+
+  useEffect(() => () => bokehTex.dispose(), [bokehTex]);
+
+  useFrame(({ clock }) => {
+    if (!pointsRef.current) return;
+    const t = clock.getElapsedTime();
+    pointsRef.current.position.y = Math.sin(t * 0.2) * 0.35;
+    pointsRef.current.position.x = Math.cos(t * 0.16) * 0.25;
+  });
+
+  return (
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        map={bokehTex}
+        color={isDark ? '#8EE3EB' : '#FFFFFF'}
+        size={0.62}
+        transparent
+        opacity={isDark ? 0.18 : 0.22}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
+  );
+}
+
+/* Procedural HDR Environment Map Controller (PMREMGenerator -> scene.environment) */
+function UnderwaterEnvironment({ isDark }) {
+  const { gl, scene } = useThree();
+
+  useEffect(() => {
+    const envRT = createUnderwaterEnvMap(gl, isDark);
+    const prevEnv = scene.environment;
+    scene.environment = envRT.texture;
+    return () => {
+      if (scene.environment === envRT.texture) scene.environment = prevEnv;
+      envRT.dispose();
+    };
+  }, [gl, scene, isDark]);
+
+  return null;
 }
 
 /* ========================================================
@@ -1101,6 +1314,7 @@ function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
         decay={2}
       />
 
+      <UnderwaterEnvironment isDark={isDark} />
       <OceanRig
         scrollRef={scrollRef}
         mouseRef={mouseRef}
@@ -1110,9 +1324,11 @@ function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
       <OceanSurface isDark={isDark} />
       <SeabedTerrain isDark={isDark} />
       <DistantReef isDark={isDark} />
+      <KelpForest key={`kelp-${isMobile ? 12 : 26}`} count={isMobile ? 12 : 26} isDark={isDark} />
       <VolumetricRays isDark={isDark} />
       <BathysphereBeacon scrollRef={scrollRef} isDark={isDark} isMobile={isMobile} />
       {!isMobile && <GlidingManta isDark={isDark} />}
+      <OpticalBokeh key={`bokeh-${isMobile ? 8 : 18}`} count={isMobile ? 8 : 18} isDark={isDark} />
 
       {/* Naturalistic Fresnel-shaded jellyfish framed cleanly on both portrait mobile & desktop */}
       <RealisticJellyfish
