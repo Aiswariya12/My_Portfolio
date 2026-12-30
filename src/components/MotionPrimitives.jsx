@@ -26,7 +26,7 @@ export function ScrollProgress() {
     <motion.div
       style={{ scaleX }}
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-[70] h-[2.5px] origin-left bg-gradient-to-r from-[var(--accent)] via-emerald-400 to-[var(--warm)]"
+      className="fixed top-0 left-0 right-0 z-[70] h-[2.5px] origin-left bg-gradient-to-r from-[#087EAB] via-[#37D6D0] to-[#A5F3E5]"
     />
   );
 }
@@ -327,7 +327,7 @@ export function SectionHeader({ eyebrow, title, italicWord, description, align =
         whileInView={{ scaleX: 1 }}
         viewport={{ once: true, amount: 0.5 }}
         transition={{ duration: 0.72, delay: 0.14, ease: EASE_EDITORIAL }}
-        className={`mt-4 h-[2px] w-16 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--warm)] origin-left ${
+        className={`mt-4 h-[2px] w-16 rounded-full bg-gradient-to-r from-[#37D6D0] to-[#087EAB] origin-left ${
           align === 'center' ? 'mx-auto' : ''
         }`}
       />

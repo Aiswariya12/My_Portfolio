@@ -3,14 +3,13 @@ import { flushSync } from 'react-dom';
 import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { CursorAura, ScrollProgress, ScrollToTopRing } from './components/MotionPrimitives';
-import { Space3DBackground } from './components/Space3DBackground';
-import { Scroll3DDepthHud } from './components/Scroll3D';
-import { GlobalScrollFX } from './components/GlobalScrollFX';
+import { OceanScene } from './components/OceanScene';
+import { DepthGauge } from './components/DepthGauge';
 import { Hero } from './components/Hero';
 import { TechMarquee } from './components/TechMarquee';
-import { ProjectsSection } from './components/ProjectsSection';
+import { AboutSection } from './components/AboutSection';
 import { SkillsSection } from './components/SkillsSection';
-import { GitHubSection } from './components/GitHubSection';
+import { ProjectsSection } from './components/ProjectsSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { CredentialsSection } from './components/CredentialsSection';
 import { ContactSection } from './components/ContactSection';
@@ -20,7 +19,7 @@ import { ResumeModal } from './components/ResumeModal';
 import { Toast } from './components/Toast';
 
 function getInitialTheme() {
-  if (typeof document === 'undefined') return 'light';
+  if (typeof document === 'undefined') return 'dark';
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
@@ -53,14 +52,13 @@ export default function App() {
     }
     root.dataset.theme = nextTheme;
     try {
-      localStorage.setItem('ap-theme', nextTheme);
+      localStorage.setItem('ap-ocean-theme', nextTheme);
     } catch {
       // ignore storage errors
     }
     setTheme(nextTheme);
   };
 
-  // Circular radial View Transition originating from the Day/Night toggle button
   const handleToggleTheme = (event) => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -104,41 +102,30 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-        {/* Live scroll-driven 3D geometric background */}
-        <Space3DBackground theme={theme} />
-
-        {/* Subtle tactile paper grain overlay */}
-        <div
-          aria-hidden="true"
-          className="paper-grain pointer-events-none fixed inset-0 z-[60]"
-        />
+      <div className="relative min-h-screen text-[var(--ink)]">
+        {/* Real-time Three.js / React Three Fiber Underwater Ocean World */}
+        <OceanScene theme={theme} />
 
         <ScrollProgress />
         <CursorAura />
-        <GlobalScrollFX />
-        <Scroll3DDepthHud />
+        <DepthGauge />
         <ScrollToTopRing />
 
-        <Navbar
-          theme={theme}
-          onToggleTheme={handleToggleTheme}
-          onOpenResume={() => setResumeOpen(true)}
-        />
+        <Navbar theme={theme} onToggleTheme={handleToggleTheme} />
 
         <main className="relative z-10">
           <Hero onOpenResume={() => setResumeOpen(true)} />
           <TechMarquee />
+          <AboutSection />
+          <SkillsSection
+            highlightedSkill={highlightedSkill}
+            onPickSkill={setHighlightedSkill}
+          />
           <ProjectsSection
             onSelectProject={setSelectedProject}
             highlightedSkill={highlightedSkill}
             onClearSkill={() => setHighlightedSkill(null)}
           />
-          <SkillsSection
-            highlightedSkill={highlightedSkill}
-            onPickSkill={setHighlightedSkill}
-          />
-          <GitHubSection />
           <ExperienceSection />
           <CredentialsSection />
           <ContactSection onNotify={showToast} />

@@ -1,220 +1,254 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowDownRight,
-  ArrowRight,
-  FileText,
-  GraduationCap,
-  MapPin,
+  Compass,
+  Download,
+  Github,
+  Linkedin,
+  Mail,
+  Waves,
 } from 'lucide-react';
-import { heroStats, profile } from '../data/portfolioData';
-import {
-  CountUp,
-  EASE_EDITORIAL,
-  MagneticButton,
-  SpotlightCard,
-} from './MotionPrimitives';
-import { HeroSpotlight } from './HeroSpotlight';
+import { floatingHeroBadges, profile } from '../data/portfolioData';
+import { EASE_EDITORIAL, MagneticButton, TiltFrame } from './MotionPrimitives';
+
+const badgePositions = [
+  'hidden sm:flex -top-4 -left-4 lg:-left-8 animate-drift-chip',
+  'hidden sm:flex top-10 -right-3 lg:-right-6 animate-drift-chip-delayed',
+  'hidden sm:flex bottom-14 -left-3 lg:-left-7 animate-drift-chip-delayed',
+  'hidden sm:flex -bottom-4 right-6 animate-drift-chip',
+];
 
 export function Hero({ onOpenResume }) {
   const heroRef = useRef(null);
+  const [imgFailed, setImgFailed] = useState(false);
+
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const orbParallaxY = useTransform(scrollYProgress, [0, 1], [0, 90]);
-  const orbReverseY = useTransform(scrollYProgress, [0, 1], [0, -70]);
-  const headlineY = useTransform(scrollYProgress, [0, 1], [0, -42]);
-  const headlineRotateX = useTransform(scrollYProgress, [0, 1], [0, 10]);
-  const cardParallaxY = useTransform(scrollYProgress, [0, 1], [0, 48]);
-  const cardRotateY = useTransform(scrollYProgress, [0, 1], [0, -9]);
-  const cardRotateX = useTransform(scrollYProgress, [0, 1], [0, 6]);
-  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
-  const statsY = useTransform(scrollYProgress, [0, 1], [0, 26]);
+
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -36]);
+  const podY = useTransform(scrollYProgress, [0, 1], [0, 44]);
+  const podRotateY = useTransform(scrollYProgress, [0, 1], [0, -8]);
 
   return (
     <section
-      id="about"
+      id="home"
       ref={heroRef}
-      className="relative pt-28 sm:pt-32 md:pt-36 pb-16 sm:pb-24 overflow-hidden"
+      className="relative min-h-screen flex items-center pt-28 pb-16 sm:pt-32 sm:pb-20 overflow-hidden"
     >
-      {/* Subtle Ambient Background with Scroll Parallax */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="bg-editorial-grid absolute inset-0" />
-        <motion.div
-          style={{ background: 'var(--orb-1)', y: orbParallaxY }}
-          className="animate-float-slow absolute -top-28 left-[8%] h-[380px] w-[380px] rounded-full blur-[110px]"
-        />
-        <motion.div
-          style={{ background: 'var(--orb-2)', y: orbReverseY }}
-          className="animate-float-reverse absolute top-12 right-[4%] h-[340px] w-[340px] rounded-full blur-[120px]"
-        />
-        <div
-          className="absolute bottom-0 left-[38%] h-[260px] w-[260px] rounded-full blur-[100px]"
-          style={{ background: 'var(--orb-3)' }}
-        />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6" style={{ perspective: '1400px' }}>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Editorial Column with 3D Scroll Depth */}
+      <div
+        className="relative z-10 mx-auto max-w-6xl w-full px-4 sm:px-6"
+        style={{ perspective: '1400px' }}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          {/* Left Content Column */}
           <motion.div
-            style={{ y: headlineY, rotateX: headlineRotateX, transformStyle: 'preserve-3d' }}
-            className="lg:col-span-7 origin-bottom will-change-transform"
+            style={{ y: textY }}
+            className="lg:col-span-7 will-change-transform"
           >
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
-              className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/85 backdrop-blur-sm px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] shadow-sm mb-6"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] backdrop-blur-md px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--accent-ink)] mb-6"
             >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span>Open to entry-level Software &amp; Java Full Stack roles</span>
+              <Waves className="h-3.5 w-3.5" />
+              <span>{profile.heroEyebrow}</span>
             </motion.div>
 
-            <div className="overflow-hidden">
-              <motion.h1
-                initial={{ y: '100%', opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.78, delay: 0.08, ease: EASE_EDITORIAL }}
-                className="text-[2.25rem] min-[400px]:text-[2.65rem] sm:text-6xl lg:text-[4.15rem] font-extrabold tracking-[-0.038em] leading-[1.04] text-[var(--ink)]"
+            <motion.h1
+              initial={{ opacity: 0, y: 26 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.72, delay: 0.08, ease: EASE_EDITORIAL }}
+              className="text-[2.3rem] min-[400px]:text-[2.85rem] sm:text-6xl lg:text-[4.15rem] font-extrabold tracking-[-0.036em] leading-[1.04] text-[var(--ink)] uppercase"
+            >
+              {profile.firstName}{' '}
+              <span
+                className="block sm:inline font-normal italic normal-case bg-gradient-to-r from-[#064B6B] via-[#087EAB] to-[#0E9C98] dark:from-[#37D6D0] dark:via-[#A5F3E5] dark:to-[#37D6D0] bg-clip-text text-transparent"
+                style={{ fontFamily: 'var(--font-serif)' }}
               >
-                {profile.firstName}{' '}
-                <span
-                  className="font-normal italic text-[var(--accent-ink)] tracking-[-0.01em]"
-                  style={{ fontFamily: 'var(--font-serif)' }}
-                >
-                  {profile.lastName}
-                </span>
-              </motion.h1>
-            </div>
+                {profile.lastName}
+              </span>
+            </motion.h1>
 
             <motion.p
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.2, ease: EASE_EDITORIAL }}
-              className="mt-4 text-lg sm:text-xl font-medium tracking-[-0.01em] text-[var(--ink)]"
+              transition={{ duration: 0.65, delay: 0.18, ease: EASE_EDITORIAL }}
+              className="mt-4 text-lg sm:text-[1.35rem] font-semibold tracking-tight text-[var(--accent-ink)]"
             >
               {profile.role}
-              <span className="mx-2.5 text-[var(--ink-muted)] font-light">/</span>
-              <span className="text-[var(--ink-secondary)] font-normal">
-                Spring Boot 3 · React.js · SQL
-              </span>
             </motion.p>
 
             <motion.p
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.3, ease: EASE_EDITORIAL }}
-              className="mt-5 max-w-xl text-[15.5px] sm:text-base leading-[1.7] text-[var(--ink-secondary)]"
+              transition={{ duration: 0.65, delay: 0.25, ease: EASE_EDITORIAL }}
+              className="mt-2 font-serif italic text-xl sm:text-2xl text-[var(--ink)]/90"
             >
-              {profile.tagline}
+              “{profile.motto}”
             </motion.p>
 
-            {/* Meta Chips */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.38, ease: EASE_EDITORIAL }}
-              className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[13px] text-[var(--ink-secondary)]"
+              transition={{ duration: 0.65, delay: 0.34, ease: EASE_EDITORIAL }}
+              className="mt-5 max-w-xl text-[15px] sm:text-base leading-[1.72] text-[var(--ink-secondary)]"
             >
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
-                {profile.location}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <GraduationCap className="h-3.5 w-3.5 text-[var(--accent)]" />
-                {profile.institutionShort} ({profile.degreeHighlight.split('· ')[1]})
-              </span>
-            </motion.div>
+              {profile.heroDescription}
+            </motion.p>
 
-            {/* CTA Buttons */}
+            {/* Primary CTA Buttons */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.46, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.65, delay: 0.44, ease: EASE_EDITORIAL }}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
               <MagneticButton
                 as="a"
                 href="#projects"
-                className="btn-shimmer group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white dark:text-[#081211] shadow-[var(--shadow-glow)] transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
+                className="btn-shimmer group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-6 py-3 text-sm font-bold text-[#061B2C] shadow-[var(--shadow-glow)] hover:brightness-105 transition-all"
               >
-                <span>Explore Projects</span>
-                <ArrowDownRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                <span>Explore My Projects</span>
+                <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
               </MagneticButton>
 
               <MagneticButton
-                as="a"
-                href="#contact"
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-3 text-sm font-semibold text-[var(--ink)] shadow-sm transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-              >
-                <span>Contact Me</span>
-                <ArrowRight className="h-4 w-4" />
-              </MagneticButton>
-
-              <button
                 type="button"
                 onClick={onOpenResume}
-                className="inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] backdrop-blur-md px-5 py-3 text-sm font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
               >
-                <FileText className="h-4 w-4" />
-                <span>Resume Preview</span>
-              </button>
+                <Download className="h-4 w-4" />
+                <span>Download Resume</span>
+              </MagneticButton>
+
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-sm font-semibold text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] transition-colors"
+              >
+                <Mail className="h-4 w-4" />
+                <span>Let’s Connect</span>
+              </a>
+            </motion.div>
+
+            {/* Scroll Cue */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.85, duration: 0.7 }}
+              className="mt-10 hidden sm:inline-flex items-center gap-2.5 text-xs font-mono text-[var(--ink-muted)]"
+            >
+              <span className="h-6 w-[1.5px] bg-gradient-to-b from-[var(--accent)] to-transparent" />
+              <span>Scroll to dive deeper · Surface 0m</span>
             </motion.div>
           </motion.div>
 
-          {/* Right Personal Studio Identity Spotlight with 3D Scroll Pivot */}
+          {/* Right Floating Explorer Pod + Floating Tech Badges */}
           <motion.div
-            initial={{ opacity: 0, y: 26, scale: 0.97 }}
+            initial={{ opacity: 0, y: 28, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.78, delay: 0.22, ease: EASE_EDITORIAL }}
-            style={{
-              y: cardParallaxY,
-              rotateY: cardRotateY,
-              rotateX: cardRotateX,
-              scale: cardScale,
-              transformStyle: 'preserve-3d',
-            }}
-            className="lg:col-span-5 will-change-transform"
+            transition={{ duration: 0.82, delay: 0.24, ease: EASE_EDITORIAL }}
+            style={{ y: podY, rotateY: podRotateY, transformStyle: 'preserve-3d' }}
+            className="lg:col-span-5 relative mx-auto w-full max-w-[380px] lg:max-w-[400px] will-change-transform"
           >
-            <HeroSpotlight />
+            {/* Four requested floating technology badges */}
+            {floatingHeroBadges.map((badge, idx) => (
+              <div
+                key={badge}
+                className={`${badgePositions[idx]} absolute z-20 items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--bg-glass-strong)] backdrop-blur-xl px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--accent-ink)] shadow-[0_8px_28px_rgba(4,17,29,0.35)]`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_8px_#37D6D0]" />
+                <span>{badge}</span>
+              </div>
+            ))}
+
+            <TiltFrame maxTilt={4.5}>
+              <div className="relative rounded-[30px] p-[1.5px] overflow-hidden shadow-[var(--shadow-elevated)]">
+                {/* Rotating bioluminescent aqua rim */}
+                <div
+                  aria-hidden="true"
+                  className="animate-slow-spin pointer-events-none absolute -inset-[65%] opacity-65"
+                  style={{
+                    background:
+                      'conic-gradient(from 0deg, #37D6D0, transparent 28%, #087EAB 52%, transparent 76%, #A5F3E5)',
+                  }}
+                />
+
+                <div className="relative rounded-[28.5px] bg-[var(--bg-glass-strong)] backdrop-blur-2xl p-6 sm:p-7 text-center">
+                  {/* Profile Portrait in Ocean Frame */}
+                  <div className="relative mx-auto h-32 w-32 sm:h-36 sm:w-36 rounded-full p-[3px] bg-gradient-to-br from-[#37D6D0] via-[#A5F3E5] to-[#087EAB] shadow-[0_0_40px_rgba(55,214,208,0.28)]">
+                    {!imgFailed && profile.avatarUrl ? (
+                      <img
+                        src={profile.avatarUrl}
+                        alt={profile.name}
+                        onError={() => setImgFailed(true)}
+                        className="h-full w-full rounded-full object-cover bg-[#061B2C]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center rounded-full bg-[#061B2C] font-serif italic text-3xl text-[#A5F3E5]">
+                        {profile.initials}
+                      </div>
+                    )}
+                    <span
+                      title="Available for opportunities"
+                      className="absolute bottom-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--bg)]"
+                    >
+                      <span className="h-3 w-3 rounded-full bg-[#37D6D0] shadow-[0_0_10px_#37D6D0]" />
+                    </span>
+                  </div>
+
+                  <p className="mt-5 font-mono text-[10.5px] uppercase tracking-[0.18em] text-[var(--accent-ink)] inline-flex items-center gap-1.5">
+                    <Compass className="h-3.5 w-3.5" />
+                    Deep Stack Explorer
+                  </p>
+                  <h2 className="mt-1 text-xl font-bold tracking-tight text-[var(--ink)]">
+                    {profile.name}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                    {profile.institution} · {profile.graduation}
+                  </p>
+
+                  {/* Compact Mobile Tech Pills (visible on <sm when corner floating badges hide) */}
+                  <div className="mt-4 flex sm:hidden flex-wrap justify-center gap-1.5">
+                    {floatingHeroBadges.map((b) => (
+                      <span
+                        key={b}
+                        className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-ink)]"
+                      >
+                        {b}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Quick External Links */}
+                  <div className="mt-5 pt-4 border-t border-[var(--border)] flex items-center justify-center gap-3">
+                    <a
+                      href={profile.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)]/70 px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
+                    >
+                      <Github className="h-3.5 w-3.5" />
+                      <span>GitHub</span>
+                    </a>
+                    <a
+                      href={profile.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)]/70 px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
+                    >
+                      <Linkedin className="h-3.5 w-3.5" />
+                      <span>LinkedIn</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </TiltFrame>
           </motion.div>
         </div>
-
-        {/* Summary & Quick Snapshot Metrics */}
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.54, ease: EASE_EDITORIAL }}
-          style={{ y: statsY }}
-          className="mt-14 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
-        >
-          {heroStats.map((stat, idx) => (
-            <motion.div
-              key={stat.label}
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
-            >
-              <SpotlightCard className="p-4 sm:p-5 h-full">
-                <p className="font-serif italic text-3xl sm:text-[2.25rem] leading-none text-[var(--accent-ink)]">
-                  <CountUp
-                    value={Number(stat.value)}
-                    pad={stat.value.length === 2 ? 2 : 0}
-                    duration={850 + idx * 140}
-                  />
-                </p>
-                <p className="mt-2 text-sm font-semibold text-[var(--ink)] tracking-tight">
-                  {stat.label}
-                </p>
-                <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{stat.detail}</p>
-              </SpotlightCard>
-            </motion.div>
-          ))}
-        </motion.div>
       </div>
     </section>
   );

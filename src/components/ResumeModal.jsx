@@ -3,11 +3,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Printer, X } from 'lucide-react';
 import {
   certifications,
+  educationList,
   extracurricular,
+  internship,
   profile,
   projects,
   skillGroups,
-  timelineItems,
 } from '../data/portfolioData';
 import { EASE_EDITORIAL } from './MotionPrimitives';
 
@@ -25,9 +26,6 @@ export function ResumeModal({ open, onClose }) {
       window.removeEventListener('keydown', onKey);
     };
   }, [open, onClose]);
-
-  const internship = timelineItems.find((t) => t.id === 'jspiders');
-  const education = timelineItems.filter((t) => t.type === 'Education');
 
   return (
     <AnimatePresence>
@@ -137,11 +135,11 @@ export function ResumeModal({ open, onClose }) {
                     Education
                   </h2>
                   <div className="mt-2 space-y-2">
-                    {education.map((edu) => (
+                    {educationList.map((edu) => (
                       <div key={edu.id} className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">
                         <div>
-                          <p className="font-semibold text-neutral-950">{edu.title}</p>
-                          <p className="text-neutral-700">{edu.organization}</p>
+                          <p className="font-semibold text-neutral-950">{edu.degree}</p>
+                          <p className="text-neutral-700">{edu.institution}</p>
                         </div>
                         <span className="shrink-0 text-neutral-700">{edu.period}</span>
                       </div>
@@ -208,14 +206,14 @@ export function ResumeModal({ open, onClose }) {
                     <div className="mt-2">
                       <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">
                         <p className="font-semibold text-neutral-950">
-                          {internship.title} – {internship.organization}
+                          {internship.role} – {internship.company}
                         </p>
                         <span className="shrink-0 text-neutral-700">
                           {internship.period}
                         </span>
                       </div>
                       <p className="italic text-[11.5px] text-neutral-700">
-                        {internship.meta}
+                        {internship.mode}
                       </p>
                       <ul className="mt-1 list-disc pl-5 space-y-0.5 text-neutral-800">
                         {internship.bullets.map((b) => (

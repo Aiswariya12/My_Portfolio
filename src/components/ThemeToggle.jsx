@@ -8,8 +8,8 @@ export function ThemeToggle({ theme, onToggle, className = '' }) {
     <button
       type="button"
       onClick={onToggle}
-      aria-label={isDark ? 'Switch to day mode' : 'Switch to night mode'}
-      title={isDark ? 'Switch to Day Mode' : 'Switch to Night Mode'}
+      aria-label={isDark ? 'Switch to sunlit surface mode' : 'Switch to deep ocean mode'}
+      title={isDark ? 'Sunlit Surface Mode' : 'Deep Ocean Mode'}
       className={`group relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink)] shadow-sm transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${className}`}
     >
       <AnimatePresence mode="wait" initial={false}>

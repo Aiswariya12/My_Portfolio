@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronRight,
   ExternalLink,
+  Github,
   X,
 } from 'lucide-react';
 import { projects } from '../data/portfolioData';
@@ -78,12 +79,24 @@ export function ProjectModal({ project, onClose, onSelectProject }) {
                 <p className="text-sm text-[var(--ink-secondary)]">{project.subtitle}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                {project.githubUrl && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${project.name} GitHub repository`}
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
+                  >
+                    <Github className="h-3.5 w-3.5" />
+                    <span>GitHub</span>
+                  </a>
+                )}
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white dark:text-[#081211] hover:bg-[var(--accent-hover)] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-3.5 py-2 text-xs font-bold text-[#061B2C] hover:brightness-105 transition-all whitespace-nowrap"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">Open Live Site</span>

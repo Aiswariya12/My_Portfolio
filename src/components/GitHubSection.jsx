@@ -167,7 +167,7 @@ function buildCalendarWeeks(days) {
   return { weeks, monthLabels, monthlyTotals };
 }
 
-export function GitHubSection() {
+export function GitHubSection({ embedded = false }) {
   const username = profile.githubUsername;
   const [data, setData] = useState(null);
   const [userMeta, setUserMeta] = useState(null);
@@ -276,24 +276,31 @@ export function GitHubSection() {
 
   const rangeOptions = ['last', ...availableYears];
 
-  return (
-    <section
-      id="github"
-      className="relative py-20 sm:py-28 border-t border-[var(--border)] overflow-hidden"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-16 -left-24 h-[320px] w-[320px] rounded-full blur-[120px]"
-        style={{ background: 'var(--orb-1)' }}
-      />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+  const inner = (
+    <div className={embedded ? '' : 'relative z-10 mx-auto max-w-6xl px-4 sm:px-6'}>
+      {embedded ? (
+        <div className="mb-7">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--accent-ink)] mb-2">
+            Open Source Activity
+          </p>
+          <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)]">
+            GitHub{' '}
+            <span
+              className="font-normal italic text-[var(--accent-ink)]"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              Calendar
+            </span>
+          </h3>
+        </div>
+      ) : (
         <SectionHeader
           eyebrow="Open Source & Code"
           title="GitHub"
           italicWord="Calendar"
           description={`Consistency is the key — live daily contributions, coding streaks, and monthly momentum synced directly from @${username}.`}
         />
+      )}
 
         {/* Stats Row (Zero broken third-party SVGs — computed directly from live JSON) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6">
@@ -453,7 +460,7 @@ export function GitHubSection() {
                           }}
                           className={`relative whitespace-nowrap rounded-full px-2.5 sm:px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold transition-colors ${
                             active
-                              ? 'text-white dark:text-[#081211]'
+                              ? 'text-[#061B2C]'
                               : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
                           }`}
                         >
@@ -745,7 +752,19 @@ export function GitHubSection() {
           </SpotlightCard>
         </Reveal>
         </Scroll3DStage>
-      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return <div id="github" className="relative pt-4">{inner}</div>;
+  }
+
+  return (
+    <section
+      id="github"
+      className="relative py-20 sm:py-28 border-t border-[var(--border)] overflow-hidden"
+    >
+      {inner}
     </section>
   );
 }

@@ -4,51 +4,48 @@ export function projectUsesSkill(project, skill) {
   return project.techStack.some((tech) => {
     const t = tech.trim().toLowerCase();
     if (t === s) return true;
-    // Match versioned variants like "Java" -> "Java 17", "Spring Boot" -> "Spring Boot 3"
-    // without falsely matching "JavaScript" to "Java".
     if (s === 'java') return t === 'java' || t.startsWith('java ');
     if (s === 'spring boot') return t === 'spring boot' || t.startsWith('spring boot ');
+    if (s === 'jwt authentication' || s === 'jwt') return t === 'jwt' || t.startsWith('jwt');
+    if (s === 'object-oriented programming') return false;
     if (s === 'sql') return t === 'mysql' || t === 'postgresql' || t === 'sql';
     return false;
   });
 }
-// All resume facts match the provided PDF verbatim.
-// Update `linkedinUrl` and `githubUrl` below with your exact profile links.
 
 export const profile = {
   name: 'Aiswariya Pradhan',
   firstName: 'Aiswariya',
   lastName: 'Pradhan',
   initials: 'AP',
+  brandTag: 'Ocean Explorer',
   role: 'Java Full Stack Developer',
-  tagline:
-    'Final-year Computer Science Engineering student crafting secure, responsive full-stack web applications with Java, Spring Boot 3, React.js, and relational databases.',
+  heroEyebrow: "Hello, I'm",
+  motto: 'Exploring Ideas. Building Intelligent Digital Experiences.',
+  heroDescription:
+    'Final-year Computer Science Engineering student with knowledge of Java Full Stack Development, Spring Boot, React.js, and relational databases. Passionate about developing secure, responsive, and scalable web applications.',
   summary:
     'Final-year Computer Science Engineering student with knowledge of Java Full Stack Development, including Core Java, Spring Boot, React.js, and relational databases. Experienced in developing full-stack applications using RESTful APIs, Spring Security, JWT authentication, and database integration. Familiar with frontend and backend development, application security, and building responsive web applications. Seeking an entry-level Java Full Stack Developer or Software Developer role.',
-  location: 'Jagatsinghpur, Odisha',
+  location: 'Jagatsinghpur, Odisha, India',
+  educationShort: 'B.Tech in Computer Science Engineering',
+  institution: 'Hi-Tech Institute of Technology, Khordha',
+  graduation: '2023–2027',
+  careerInterest: 'Java Full Stack Developer / Software Developer',
   email: 'pradhanaiswariya1@gmail.com',
   phone: '8093121752',
   linkedinUrl: 'https://www.linkedin.com/in/aiswariya-pradhan1407',
   githubUrl: 'https://github.com/Aiswariya12',
   githubUsername: 'Aiswariya12',
   avatarUrl: 'https://avatars.githubusercontent.com/u/183685723?v=4',
-  availability: 'Seeking Entry-Level Java Full Stack / Software Developer Role',
-  degreeHighlight: 'B.Tech CSE · 2023 – 2027',
-  institutionShort: 'Hi-Tech Institute of Technology, Khordha',
 };
 
-export const heroStats = [
-  { label: 'Full-Stack Projects', value: '03', detail: 'Spring Boot + React.js' },
-  { label: 'Core Stack Layers', value: '06', detail: 'Java to PostgreSQL / MySQL' },
-  { label: 'Certifications', value: '03', detail: 'Java · Web Dev · SQL' },
-  { label: 'Expected Graduation', value: '2027', detail: 'B.Tech CSE, Khordha' },
-];
+export const floatingHeroBadges = ['Java', 'React.js', 'Spring Boot', 'MySQL'];
 
 export const techMarquee = [
   'Java 17',
   'Spring Boot 3',
   'Spring Security',
-  'JWT Auth',
+  'JWT Authentication',
   'React.js',
   'Tailwind CSS',
   'Hibernate',
@@ -61,123 +58,32 @@ export const techMarquee = [
   'Postman',
 ];
 
-export const architectureLayers = [
-  {
-    id: 'frontend',
-    step: '01',
-    label: 'Client UI',
-    shortLabel: 'UI',
-    tech: 'React.js · Tailwind · Vite',
-    title: 'Responsive Component Layer',
-    description:
-      'Reusable React components with clean state management, live countdown timers, interactive forms, and responsive layouts built with Tailwind CSS and Vite.',
-    snippet: `// React.js secure API request
-const res = await fetch('/api/v1/resource', {
-  method: 'GET',
-  headers: {
-    Authorization: \`Bearer \${jwtToken}\`,
-    'Content-Type': 'application/json'
-  }
-});`,
-    tags: ['React.js', 'Tailwind CSS', 'Vite', 'HTML5', 'CSS3'],
-  },
-  {
-    id: 'security',
-    step: '02',
-    label: 'Security',
-    shortLabel: 'Auth',
-    tech: 'Spring Security · JWT',
-    title: 'Stateless Auth & RBAC',
-    description:
-      'Protected endpoints using Spring Security filter chains, signed JWT tokens, and role-based access control separating student, citizen, and admin workflows.',
-    snippet: `@Bean
-SecurityFilterChain chain(HttpSecurity http) {
-  return http
-    .sessionManagement(s -> s
-      .sessionCreationPolicy(STATELESS))
-    .authorizeHttpRequests(auth -> auth
-      .requestMatchers("/api/auth/**").permitAll()
-      .requestMatchers("/api/admin/**").hasRole("ADMIN")
-      .anyRequest().authenticated())
-    .addFilterBefore(jwtFilter, AuthFilter.class)
-    .build();
-}`,
-    tags: ['Spring Security', 'JWT', 'Role-Based Access Control'],
-  },
-  {
-    id: 'backend',
-    step: '03',
-    label: 'REST API',
-    shortLabel: 'API',
-    tech: 'Java 17 · Spring Boot 3',
-    title: 'Business Logic & APIs',
-    description:
-      'Structured Spring Boot controllers and service layers covering mock tests, analytics, duplicate-location validation, merit-based ranking, and admission workflows.',
-    snippet: `@RestController
-@RequestMapping("/api/issues")
-public class IssueController {
-  @PostMapping
-  public ResponseEntity<IssueDto> report(
-      @Valid @RequestBody IssueReq req) {
-    return ResponseEntity.status(CREATED)
-      .body(issueService.validateAndCreate(req));
-  }
-}`,
-    tags: ['Java 17', 'Spring Boot 3', 'RESTful APIs', 'OOP'],
-  },
-  {
-    id: 'database',
-    step: '04',
-    label: 'Persistence',
-    shortLabel: 'Data',
-    tech: 'Hibernate · MySQL · PostgreSQL',
-    title: 'Relational Data Modeling',
-    description:
-      'Entity mapping and relational persistence with Hibernate ORM, JDBC, MySQL, and PostgreSQL supporting reliable queries, tracking, and ranking workflows.',
-    snippet: `@Entity
-@Table(name = "civic_issues")
-public class CivicIssue {
-  @Id @GeneratedValue(strategy = IDENTITY)
-  private Long id;
-  private String category;
-  private String locationKey; // duplicate check
-  @Enumerated(EnumType.STRING)
-  private IssueStatus status;
-}`,
-    tags: ['Hibernate', 'MySQL', 'PostgreSQL', 'JDBC', 'SQL'],
-  },
-];
-
 export const skillGroups = [
   {
     id: 'languages',
     category: 'Programming Languages',
-    short: 'Languages',
-    description: 'Primary languages for backend engineering and modern web UI.',
+    description: 'Core languages powering backend services and modern reactive interfaces.',
     items: ['Java', 'JavaScript'],
-    accent: 'teal',
+    tone: 'cyan',
   },
   {
     id: 'concepts',
     category: 'Core Concepts',
-    short: 'Core CS',
-    description: 'Solid Java programming foundations for maintainable software.',
-    items: ['Object-Oriented Programming (OOP)', 'Collections', 'Exception Handling'],
-    accent: 'amber',
+    description: 'Strong Java fundamentals for clean, maintainable software architecture.',
+    items: ['Object-Oriented Programming', 'Collections', 'Exception Handling'],
+    tone: 'turquoise',
   },
   {
     id: 'frontend',
     category: 'Frontend',
-    short: 'Frontend',
-    description: 'Component-driven interfaces with responsive, accessible styling.',
+    description: 'Responsive, component-based web experiences built for clarity and speed.',
     items: ['HTML5', 'CSS3', 'React.js', 'Tailwind CSS', 'Vite'],
-    accent: 'sky',
+    tone: 'ocean',
   },
   {
     id: 'backend',
     category: 'Backend',
-    short: 'Backend',
-    description: 'Secure RESTful services, ORM integration, and stateless authentication.',
+    description: 'Secure RESTful APIs, ORM persistence, and stateless JWT security.',
     items: [
       'JDBC',
       'Hibernate',
@@ -185,25 +91,23 @@ export const skillGroups = [
       'Spring Boot',
       'Spring Security',
       'RESTful APIs',
-      'JWT',
+      'JWT Authentication',
     ],
-    accent: 'teal',
+    tone: 'cyan',
   },
   {
     id: 'databases',
     category: 'Databases',
-    short: 'Databases',
-    description: 'Relational schema design and structured query management.',
+    description: 'Relational data modeling, integrity constraints, and efficient queries.',
     items: ['MySQL', 'PostgreSQL', 'SQL'],
-    accent: 'amber',
+    tone: 'turquoise',
   },
   {
     id: 'tools',
-    category: 'Tools',
-    short: 'Tools',
-    description: 'Daily development, version control, and API testing workflow.',
+    category: 'Development Tools',
+    description: 'Everyday coding, version control, collaboration, and API testing suite.',
     items: ['Eclipse', 'VS Code', 'Git', 'GitHub', 'Postman'],
-    accent: 'sky',
+    tone: 'ocean',
   },
 ];
 
@@ -211,15 +115,23 @@ export const projects = [
   {
     id: 'interviewprep',
     index: '01',
+    stationCode: 'STATION 01',
     name: 'InterviewPrep',
     subtitle: 'Full Stack Interview Preparation Platform',
-    liveUrl: 'https://interview-prepp-chi.vercel.app/',
-    category: 'EdTech · AI Integration',
+    category: 'EdTech · AI Assistant',
     database: 'MySQL',
     javaVersion: 'Java 17',
-    featuredTag: 'AI-Assisted',
+    liveUrl: 'https://interview-prepp-chi.vercel.app/',
+    githubUrl: 'https://github.com/Aiswariya12/Interview-Prepp',
     summary:
-      'A full-stack interview preparation platform built with JWT authentication, role-based access control, dynamic mock tests with countdown timers, automated result evaluation, and an integrated AI-powered interview assistant.',
+      'Developed a full-stack interview preparation platform featuring JWT-based authentication, role-based access control, dynamic mock tests, countdown timers, and automated result evaluation.',
+    features: [
+      'Question management REST APIs',
+      'Performance analytics',
+      'Bookmarks',
+      'Daily challenges',
+      'AI-powered interview assistant',
+    ],
     techStack: [
       'Java 17',
       'Spring Boot 3',
@@ -240,21 +152,28 @@ export const projects = [
       { title: 'AI Interview Assistant', detail: 'Integrated assistant supporting guided preparation' },
     ],
     architecture: ['React.js UI', 'Spring Security + JWT', 'Spring Boot 3 REST API', 'Hibernate + MySQL'],
-    filterTags: ['All', 'MySQL', 'Java 17'],
-    accentColor: 'teal',
+    filterTags: ['All', 'Java 17', 'MySQL'],
   },
   {
     id: 'publicvoice',
     index: '02',
+    stationCode: 'STATION 02',
     name: 'PublicVoice – NewIndia',
     subtitle: 'Civic Governance Platform',
-    liveUrl: 'https://publicvoice-frontend-production.up.railway.app/',
     category: 'Civic Tech · Governance',
     database: 'PostgreSQL',
     javaVersion: 'Java 17',
-    featuredTag: 'PostgreSQL',
+    liveUrl: 'https://publicvoice-frontend-production.up.railway.app/',
+    githubUrl: 'https://github.com/Aiswariya12/PublicVoiceNewIndia',
     summary:
-      'A civic governance platform empowering citizens to report and track public infrastructure issues—including damaged roads, drainage failures, and water leakage—with duplicate-location validation and resolution tracking.',
+      'Developed a civic governance platform that enables citizens to report and track public infrastructure issues, including damaged roads, drainage failures, and water leakage.',
+    features: [
+      'JWT authentication',
+      'RESTful APIs',
+      'Location search',
+      'Duplicate-location validation',
+      'Issue resolution tracking',
+    ],
     techStack: [
       'Java 17',
       'Spring Boot 3',
@@ -275,21 +194,27 @@ export const projects = [
       { title: 'Resolution Tracking', detail: 'JWT-secured lifecycle status updates from filing to closure' },
     ],
     architecture: ['React.js UI', 'Spring Security + JWT', 'Location & Validation API', 'Hibernate + PostgreSQL'],
-    filterTags: ['All', 'PostgreSQL', 'Java 17'],
-    accentColor: 'amber',
+    filterTags: ['All', 'Java 17', 'PostgreSQL'],
   },
   {
     id: 'eduadmit',
     index: '03',
+    stationCode: 'STATION 03',
     name: 'EduAdmit',
     subtitle: 'Student Admission Management Platform',
-    liveUrl: 'https://studentadmissionmanagementplatform-production.up.railway.app/',
     category: 'Enterprise · Workflow',
     database: 'MySQL',
     javaVersion: 'Java',
-    featuredTag: 'RBAC Workflows',
+    liveUrl: 'https://studentadmissionmanagementplatform-production.up.railway.app/',
+    githubUrl: 'https://github.com/Aiswariya12/Student_Admission_Management_Platform',
     summary:
-      'A full-stack admission management platform automating student registration, online applications, document verification, merit-based ranking, reservation-based seat allocation, and admission payment workflows.',
+      'Developed a full-stack admission management platform supporting student registration, online applications, document verification, and enrollment workflows.',
+    features: [
+      'Role-based access control',
+      'Merit-based ranking',
+      'Reservation-based seat allocation',
+      'Admission payment workflows',
+    ],
     techStack: [
       'Java',
       'Spring Boot 3',
@@ -311,65 +236,58 @@ export const projects = [
     ],
     architecture: ['React.js Portal', 'Role-Based JWT Auth', 'Ranking & Allocation API', 'Hibernate + MySQL'],
     filterTags: ['All', 'MySQL'],
-    accentColor: 'sky',
   },
 ];
 
-export const timelineItems = [
-  {
-    id: 'jspiders',
-    type: 'Internship Experience',
-    period: 'May 2026 – August 2026',
-    title: 'ReactJS Trainee',
-    organization: 'JSPIDERS (Q-Spiders), Bhubaneswar',
-    meta: 'ReactJS Training Program · Offline',
-    bullets: [
-      'Completed practical ReactJS training focused on frontend application development and component-based architecture.',
-      'Gained hands-on experience in developing reusable components and responsive user interfaces using ReactJS.',
-    ],
-    tags: ['React.js', 'Component Architecture', 'Responsive UI'],
-  },
+export const internship = {
+  role: 'ReactJS Trainee',
+  company: 'JSPIDERS (Q-Spiders), Bhubaneswar',
+  period: 'May 2026 – August 2026',
+  mode: 'Offline ReactJS Training Program',
+  bullets: [
+    'Completed practical ReactJS training focused on frontend application development and component-based architecture.',
+    'Gained hands-on experience in developing reusable components and responsive user interfaces using ReactJS.',
+  ],
+  tags: ['React.js', 'Component Architecture', 'Responsive UI', 'Offline Program'],
+};
+
+export const educationList = [
   {
     id: 'btech',
-    type: 'Education',
-    period: '2023 – 2027',
-    title: 'Bachelor of Technology in Computer Science Engineering',
-    organization: 'Hi-Tech Institute of Technology, Khordha',
-    meta: 'Undergraduate Degree · Final Year',
-    bullets: [
-      'Focused on Core Java, Object-Oriented Programming, relational databases, web development, and full-stack software engineering.',
-    ],
-    tags: ['CSE', 'Java Full Stack', 'DBMS'],
+    degree: 'B.Tech in Computer Science Engineering',
+    institution: 'Hi-Tech Institute of Technology, Khordha',
+    period: '2023–2027',
+    depth: '850m',
+    note: 'Core Java, Object-Oriented Programming, relational databases, and full-stack software development.',
   },
   {
     id: 'hsc',
-    type: 'Education',
-    period: '2021 – 2023',
-    title: 'Higher Secondary',
-    organization: 'Gadibramha Women’s College, Dhiasahi, Jagatsinghpur',
-    meta: 'Pre-University Education',
-    bullets: [
-      'Built strong academic foundations prior to pursuing Computer Science Engineering.',
-    ],
-    tags: ['Higher Secondary', 'Jagatsinghpur'],
+    degree: 'Higher Secondary',
+    institution: "Gadibramha Women's College, Dhiasahi, Jagatsinghpur",
+    period: '2021–2023',
+    depth: '400m',
+    note: 'Strong academic foundations prior to Computer Science Engineering.',
   },
 ];
 
 export const certifications = [
   {
     id: 'cert-java',
+    code: 'CERT · 01',
     title: 'Java Programming Basics',
     issuer: 'Coursera',
     focus: 'Core Java syntax, OOP fundamentals, collections & exception handling',
   },
   {
     id: 'cert-web',
+    code: 'CERT · 02',
     title: 'Web Development Fundamentals',
     issuer: 'Udemy',
     focus: 'HTML5, CSS3, JavaScript & responsive web layout practices',
   },
   {
     id: 'cert-sql',
+    code: 'CERT · 03',
     title: 'SQL for Beginners',
     issuer: 'Great Learning',
     focus: 'Relational tables, queries, joins & database fundamentals',
@@ -378,8 +296,7 @@ export const certifications = [
 
 export const extracurricular = {
   title: 'Anveshna Exhibition',
-  role: 'Team Contributor & Presenter',
-  description:
-    'Collaborated with team members on project development and presentation.',
-  tags: ['Collaboration', 'Project Development', 'Technical Presentation'],
+  role: 'Collaborative Project & Presentation',
+  description: 'Collaborated with team members on project development and presentation.',
+  tags: ['Teamwork', 'Project Development', 'Presentation'],
 };
