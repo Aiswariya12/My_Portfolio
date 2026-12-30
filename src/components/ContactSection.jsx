@@ -69,7 +69,7 @@ export function ContactSection({ onNotify }) {
           {/* Left Comm Station Cards */}
           <Reveal className="lg:col-span-5">
             <Scroll3DObject depth={22} tiltY={5} tiltX={3.5} innerClassName="flex flex-col gap-4">
-              <SpotlightCard className="p-5 sm:p-6">
+              <SpotlightCard className="p-4 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
@@ -102,7 +102,7 @@ export function ContactSection({ onNotify }) {
                 </div>
               </SpotlightCard>
 
-              <SpotlightCard className="p-5 sm:p-6">
+              <SpotlightCard className="p-4 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
@@ -177,7 +177,7 @@ export function ContactSection({ onNotify }) {
           {/* Right Signal Transmission Form */}
           <Reveal delay={0.1} className="lg:col-span-7">
             <Scroll3DObject depth={30} tiltY={-5} tiltX={3.8} className="h-full">
-              <SpotlightCard className="h-full p-6 sm:p-8">
+              <SpotlightCard className="h-full p-5 sm:p-8">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xl font-bold tracking-tight text-[var(--ink)]">
                     Transmit a Message

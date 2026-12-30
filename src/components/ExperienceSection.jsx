@@ -36,10 +36,10 @@ export function ExperienceSection() {
 
         <Reveal className="mb-16 sm:mb-20">
           <Scroll3DObject depth={24} tiltY={3} tiltX={3.5}>
-            <SpotlightCard className="p-6 sm:p-8 lg:p-9 border-[var(--accent-border)]">
+            <SpotlightCard className="p-5 sm:p-8 lg:p-9 border-[var(--accent-border)]">
               <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-[var(--border)]">
-                <div className="flex items-start gap-4">
-                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#087EAB] to-[#37D6D0] text-[#061B2C] shadow-[0_0_24px_rgba(55,214,208,0.35)]">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <span className="relative flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#087EAB] to-[#37D6D0] text-[#061B2C] shadow-[0_0_24px_rgba(55,214,208,0.35)]">
                     <span
                       aria-hidden="true"
                       className="absolute inset-0 rounded-2xl bg-[#37D6D0]/35 animate-ping"
@@ -137,7 +137,7 @@ export function ExperienceSection() {
                 </span>
 
                 <Scroll3DObject depth={18 + idx * 8} tiltY={idx % 2 === 0 ? -3 : 3} tiltX={3.5}>
-                  <SpotlightCard className="p-5 sm:p-6">
+                  <SpotlightCard className="p-4 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-ink)]">

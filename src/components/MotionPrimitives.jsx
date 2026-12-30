@@ -92,7 +92,7 @@ export function ScrollToTopRing() {
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Scroll back to top"
           title="Back to top"
-          className="fixed bottom-5 right-5 z-[65] inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass-strong)] backdrop-blur-xl text-[var(--ink)] shadow-[var(--shadow-elevated)] hover:text-[var(--accent-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[65] inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass-strong)] backdrop-blur-xl text-[var(--ink)] shadow-[var(--shadow-elevated)] hover:text-[var(--accent-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <svg
             aria-hidden="true"

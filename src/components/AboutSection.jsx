@@ -38,7 +38,7 @@ export function AboutSection() {
           {/* Glassmorphism Profile Dossier */}
           <Reveal className="lg:col-span-7">
             <Scroll3DObject depth={22} tiltY={5} tiltX={3.5} className="h-full">
-              <SpotlightCard className="h-full p-6 sm:p-8 flex flex-col justify-between">
+              <SpotlightCard className="h-full p-5 sm:p-8 flex flex-col justify-between">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent-ink)] mb-3">
                     Explorer Profile
@@ -63,7 +63,7 @@ export function AboutSection() {
                           <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
                             {item.label}
                           </p>
-                          <p className="mt-0.5 text-[13px] font-semibold text-[var(--ink)] leading-snug">
+                          <p className="mt-0.5 text-[13px] font-semibold text-[var(--ink)] leading-snug break-words">
                             {item.value}
                           </p>
                         </div>
@@ -77,7 +77,7 @@ export function AboutSection() {
 
           {/* Interactive 3D Ocean Compass */}
           <Reveal delay={0.12} className="lg:col-span-5">
-            <Scroll3DObject depth={28} tiltY={-5} tiltX={3.5} className="h-full">
+            <Scroll3DObject depth={22} tiltY={-4} tiltX={3} className="h-full">
               <OceanCompass />
             </Scroll3DObject>
           </Reveal>

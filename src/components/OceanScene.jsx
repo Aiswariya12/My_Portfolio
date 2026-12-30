@@ -349,7 +349,7 @@ function VolumetricRays({ isDark }) {
 /* ========================================================
    4. Realistic PBR Deep-Sea Glass Observation Orb (Bathysphere Beacon)
    ======================================================== */
-function BathysphereBeacon({ scrollRef, isDark }) {
+function BathysphereBeacon({ scrollRef, isDark, isMobile }) {
   const rootRef = useRef();
   const rotorRef = useRef();
   const coreRef = useRef();
@@ -359,11 +359,15 @@ function BathysphereBeacon({ scrollRef, isDark }) {
     const s = scrollRef.current;
 
     if (rootRef.current) {
-      rootRef.current.position.x = 2.75 - s * 2.2 + Math.sin(t * 0.28) * 0.18;
-      rootRef.current.position.y = 0.2 + s * 3.8 + Math.sin(t * 0.45) * 0.2;
-      rootRef.current.position.z = -2.2 - s * 5.2;
+      // On narrow portrait phones pull the beacon inward so it stays framed cleanly
+      const baseX = isMobile ? 0.55 : 2.75;
+      const baseZ = isMobile ? -3.4 : -2.2;
+      const baseScale = isMobile ? 0.72 : 1.0;
+      rootRef.current.position.x = baseX - s * (isMobile ? 0.5 : 2.2) + Math.sin(t * 0.28) * 0.16;
+      rootRef.current.position.y = (isMobile ? 0.5 : 0.2) + s * 3.8 + Math.sin(t * 0.45) * 0.2;
+      rootRef.current.position.z = baseZ - s * 5.2;
       rootRef.current.rotation.y = t * 0.1 + s * 1.4;
-      const sc = Math.max(0.55, 1.0 - s * 0.28);
+      const sc = Math.max(0.45, baseScale - s * 0.22);
       rootRef.current.scale.setScalar(sc);
     }
     if (rotorRef.current) {
@@ -946,19 +950,19 @@ function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
       <OceanSurface isDark={isDark} />
       <SeabedTerrain isDark={isDark} />
       <VolumetricRays isDark={isDark} />
-      <BathysphereBeacon scrollRef={scrollRef} isDark={isDark} />
+      <BathysphereBeacon scrollRef={scrollRef} isDark={isDark} isMobile={isMobile} />
 
-      {/* Two/Three naturalistic Fresnel-shaded jellyfish */}
+      {/* Naturalistic Fresnel-shaded jellyfish framed cleanly on both portrait mobile & desktop */}
       <RealisticJellyfish
-        position={[-4.5, -0.6, -4.4]}
-        scale={isMobile ? 0.72 : 0.92}
+        position={[isMobile ? -1.4 : -4.5, -0.6, isMobile ? -4.8 : -4.4]}
+        scale={isMobile ? 0.62 : 0.92}
         speed={0.82}
         phase={0.4}
         rimColor="#9EEFEB"
       />
       <RealisticJellyfish
-        position={[4.6, -4.4, -5.6]}
-        scale={isMobile ? 0.65 : 0.82}
+        position={[isMobile ? 1.5 : 4.6, -4.4, isMobile ? -5.8 : -5.6]}
+        scale={isMobile ? 0.56 : 0.82}
         speed={0.68}
         phase={2.5}
         rimColor="#6CCDE0"

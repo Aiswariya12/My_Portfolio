@@ -96,7 +96,7 @@ export function Navbar({ theme, onToggleTheme }) {
               <li key={link.id}>
                 <a
                   href={`#${link.id}`}
-                  className={`relative inline-flex items-center whitespace-nowrap rounded-full px-3 xl:px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
+                  className={`relative inline-flex items-center whitespace-nowrap rounded-full px-2.5 xl:px-3.5 py-1.5 text-[12px] xl:text-[12.5px] font-medium transition-colors ${
                     isActive
                       ? 'text-[var(--ink)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'

@@ -37,7 +37,7 @@ export function OceanCompass() {
   const heading = ((Math.round(angle) % 360) + 360) % 360;
 
   return (
-    <SpotlightCard className="h-full p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+    <SpotlightCard className="h-full p-5 sm:p-8 flex flex-col items-center justify-center text-center">
       <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--accent-ink)] mb-5">
         <Compass className="h-3.5 w-3.5" />
         Navigation Unit
@@ -46,7 +46,7 @@ export function OceanCompass() {
       {/* Interactive 3D Compass Dial */}
       <div
         ref={dialRef}
-        className="relative h-52 w-52 sm:h-60 sm:w-60 rounded-full flex items-center justify-center"
+        className="relative h-48 w-48 sm:h-60 sm:w-60 rounded-full flex items-center justify-center"
       >
         {/* Outer rotating conic glow ring */}
         <div

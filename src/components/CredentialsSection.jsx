@@ -33,7 +33,7 @@ export function CredentialsSection() {
                   transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
                   className="h-full"
                 >
-                  <SpotlightCard className="holo-card h-full p-6 flex flex-col justify-between border-[var(--accent-border)]/75">
+                  <SpotlightCard className="holo-card h-full p-5 md:p-5 lg:p-6 flex flex-col justify-between border-[var(--accent-border)]/75">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-5">
                         <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
@@ -44,7 +44,7 @@ export function CredentialsSection() {
                         </span>
                       </div>
 
-                      <h3 className="text-lg font-bold tracking-tight text-[var(--ink)] leading-snug">
+                      <h3 className="text-base lg:text-lg font-bold tracking-tight text-[var(--ink)] leading-snug">
                         {cert.title}
                       </h3>
                       <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-secondary)]">

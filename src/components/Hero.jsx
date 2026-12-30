@@ -13,10 +13,10 @@ import { floatingHeroBadges, profile } from '../data/portfolioData';
 import { EASE_EDITORIAL, MagneticButton, TiltFrame } from './MotionPrimitives';
 
 const badgePositions = [
-  'hidden sm:flex -top-4 -left-4 lg:-left-8 animate-drift-chip',
-  'hidden sm:flex top-10 -right-3 lg:-right-6 animate-drift-chip-delayed',
-  'hidden sm:flex bottom-14 -left-3 lg:-left-7 animate-drift-chip-delayed',
-  'hidden sm:flex -bottom-4 right-6 animate-drift-chip',
+  'hidden sm:flex -top-4 -left-3 lg:-left-4 xl:-left-8 animate-drift-chip',
+  'hidden sm:flex top-10 -right-2 lg:-right-2 xl:-right-6 animate-drift-chip-delayed',
+  'hidden sm:flex bottom-14 -left-3 lg:-left-4 xl:-left-7 animate-drift-chip-delayed',
+  'hidden sm:flex -bottom-4 right-4 xl:right-6 animate-drift-chip',
 ];
 
 export function Hero({ onOpenResume }) {
@@ -62,7 +62,7 @@ export function Hero({ onOpenResume }) {
               initial={{ opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.72, delay: 0.08, ease: EASE_EDITORIAL }}
-              className="text-[2.3rem] min-[400px]:text-[2.85rem] sm:text-6xl lg:text-[4.15rem] font-extrabold tracking-[-0.036em] leading-[1.04] text-[var(--ink)] uppercase"
+              className="text-[2.05rem] min-[360px]:text-[2.35rem] min-[410px]:text-[2.85rem] sm:text-6xl lg:text-[4.15rem] font-extrabold tracking-[-0.036em] leading-[1.04] text-[var(--ink)] uppercase"
             >
               {profile.firstName}{' '}
               <span
@@ -134,12 +134,12 @@ export function Hero({ onOpenResume }) {
               </a>
             </motion.div>
 
-            {/* Scroll Cue */}
+            {/* Scroll Cue (shown on wide desktops so it never meets the Ocean Live pill on 1024x768) */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.85, duration: 0.7 }}
-              className="mt-10 hidden sm:inline-flex items-center gap-2.5 text-xs font-mono text-[var(--ink-muted)]"
+              className="mt-10 hidden xl:inline-flex items-center gap-2.5 text-xs font-mono text-[var(--ink-muted)]"
             >
               <span className="h-6 w-[1.5px] bg-gradient-to-b from-[var(--accent)] to-transparent" />
               <span>Scroll to dive deeper · Surface 0m</span>
@@ -177,9 +177,9 @@ export function Hero({ onOpenResume }) {
                   }}
                 />
 
-                <div className="relative rounded-[28.5px] bg-[var(--bg-glass-strong)] backdrop-blur-2xl p-6 sm:p-7 text-center">
+                <div className="relative rounded-[28.5px] bg-[var(--bg-glass-strong)] backdrop-blur-2xl p-5 sm:p-7 text-center">
                   {/* Profile Portrait in Ocean Frame */}
-                  <div className="relative mx-auto h-32 w-32 sm:h-36 sm:w-36 rounded-full p-[3px] bg-gradient-to-br from-[#37D6D0] via-[#A5F3E5] to-[#087EAB] shadow-[0_0_40px_rgba(55,214,208,0.28)]">
+                  <div className="relative mx-auto h-28 w-28 sm:h-36 sm:w-36 rounded-full p-[3px] bg-gradient-to-br from-[#37D6D0] via-[#A5F3E5] to-[#087EAB] shadow-[0_0_40px_rgba(55,214,208,0.28)]">
                     {!imgFailed && profile.avatarUrl ? (
                       <img
                         src={profile.avatarUrl}
