@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Pause, Play, Waves } from 'lucide-react';
 
-/* ErrorBoundary keeps the portfolio safe if WebGL context creation fails */
+/* ErrorBoundary protects page if WebGL fails or context is lost */
 class WebGLErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -30,7 +30,7 @@ function detectWebGL() {
   }
 }
 
-/* Soft glowing CSS fallback for non-WebGL / low-power devices */
+/* Cinematic CSS Fallback for non-WebGL / low-power devices */
 function StaticOceanFallback({ isDark }) {
   return (
     <div
@@ -38,23 +38,23 @@ function StaticOceanFallback({ isDark }) {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       style={{
         background: isDark
-          ? 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(8,126,171,0.34), transparent 70%), linear-gradient(180deg, #07314a 0%, #061b2c 55%, #04111d 100%)'
-          : 'radial-gradient(ellipse 80% 55% at 50% 0%, rgba(55,214,208,0.32), transparent 70%), linear-gradient(180deg, #e7f4fa 0%, #dceff8 58%, #cbe6f3 100%)',
+          ? 'radial-gradient(ellipse 75% 50% at 50% 0%, rgba(16,120,160,0.34), transparent 68%), linear-gradient(180deg, #073047 0%, #061b2c 52%, #030e18 100%)'
+          : 'radial-gradient(ellipse 75% 50% at 50% 0%, rgba(8,126,171,0.22), transparent 68%), linear-gradient(180deg, #e5f3f9 0%, #d4ebf6 56%, #c2e0ef 100%)',
       }}
     >
       <div
-        className="ocean-ray absolute -top-24 left-[18%] h-[78vh] w-36 rounded-full blur-2xl"
+        className="ocean-ray absolute -top-24 left-[20%] h-[82vh] w-44 rounded-full blur-3xl"
         style={{
           background:
-            'linear-gradient(180deg, rgba(165,243,229,0.22), rgba(55,214,208,0.06) 65%, transparent)',
+            'linear-gradient(180deg, rgba(200,242,248,0.26), rgba(55,190,200,0.06) 65%, transparent)',
         }}
       />
       <div
-        className="ocean-ray absolute -top-28 right-[20%] h-[82vh] w-44 rounded-full blur-2xl"
+        className="ocean-ray absolute -top-28 right-[24%] h-[86vh] w-52 rounded-full blur-3xl"
         style={{
-          animationDelay: '-5s',
+          animationDelay: '-5.5s',
           background:
-            'linear-gradient(180deg, rgba(165,243,229,0.18), rgba(8,126,171,0.06) 65%, transparent)',
+            'linear-gradient(180deg, rgba(200,242,248,0.2), rgba(8,126,171,0.06) 65%, transparent)',
         }}
       />
     </div>
@@ -62,67 +62,536 @@ function StaticOceanFallback({ isDark }) {
 }
 
 /* ========================================================
-   Underwater Sunlight God-Rays
+   1. Overhead Shimmering Ocean Surface (Snell's Window GLSL)
    ======================================================== */
-function LightRays({ isDark }) {
+const surfaceVertexShader = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+  varying float vWave;
+  void main() {
+    vUv = uv;
+    vec3 p = position;
+    float w = sin(p.x * 0.45 + uTime * 0.85) * 0.22
+            + cos(p.y * 0.55 - uTime * 0.65) * 0.18
+            + sin((p.x + p.y) * 0.9 + uTime * 1.1) * 0.08;
+    p.z += w;
+    vWave = w;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }
+`;
+
+const surfaceFragmentShader = /* glsl */ `
+  uniform float uTime;
+  uniform float uDark;
+  varying vec2 vUv;
+  varying float vWave;
+
+  float causticPattern(vec2 uv, float t) {
+    vec2 p = mod(uv * 6.28318, 6.28318) - 250.0;
+    vec2 i = vec2(p);
+    float c = 1.0;
+    float inten = 0.0045;
+    for (int n = 0; n < 4; n++) {
+      float time = t * (1.0 - (3.5 / float(n + 1)));
+      i = p + vec2(cos(time - i.x) + sin(time + i.y), sin(time - i.y) + cos(time + i.x));
+      c += 1.0 / length(vec2(p.x / (sin(i.x + time) / inten), p.y / (cos(i.y + time) / inten)));
+    }
+    c /= 4.0;
+    c = 1.17 - pow(c, 1.4);
+    return clamp(pow(abs(c), 8.0), 0.0, 1.0);
+  }
+
+  void main() {
+    vec2 center = vUv - vec2(0.5, 0.5);
+    float dist = length(center);
+    float snell = smoothstep(0.52, 0.05, dist);
+    float caust = causticPattern(vUv * 1.45, uTime * 0.42);
+    vec3 deepCol = mix(vec3(0.76, 0.89, 0.95), vec3(0.03, 0.16, 0.25), uDark);
+    vec3 brightCol = mix(vec3(0.96, 0.99, 1.0), vec3(0.56, 0.88, 0.92), uDark);
+    vec3 col = mix(deepCol, brightCol, clamp(snell * 0.68 + caust * 0.42 + vWave * 0.22, 0.0, 1.0));
+    float alpha = mix(0.28, 0.58, uDark) * smoothstep(0.65, 0.12, dist);
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+function OceanSurface({ isDark }) {
+  const matRef = useRef();
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uDark: { value: isDark ? 1 : 0 },
+    }),
+    []
+  );
+
+  useFrame(({ clock }) => {
+    if (!matRef.current) return;
+    matRef.current.uniforms.uTime.value = clock.getElapsedTime();
+    matRef.current.uniforms.uDark.value = isDark ? 1 : 0;
+  });
+
+  return (
+    <mesh position={[0, 6.2, -3.5]} rotation={[Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[42, 34, 48, 48]} />
+      <shaderMaterial
+        ref={matRef}
+        vertexShader={surfaceVertexShader}
+        fragmentShader={surfaceFragmentShader}
+        uniforms={uniforms}
+        transparent
+        depthWrite={false}
+        side={THREE.DoubleSide}
+      />
+    </mesh>
+  );
+}
+
+/* ========================================================
+   2. Sculpted Seabed Terrain with Live GLSL Caustics
+   ======================================================== */
+const seabedVertexShader = /* glsl */ `
+  varying vec2 vUv;
+  varying float vElev;
+  varying float vDepth;
+  void main() {
+    vUv = uv;
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vElev = position.z;
+    vDepth = -mvPos.z;
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const seabedFragmentShader = /* glsl */ `
+  uniform float uTime;
+  uniform float uDark;
+  varying vec2 vUv;
+  varying float vElev;
+  varying float vDepth;
+
+  float caustic(vec2 p, float t) {
+    float a = sin(p.x * 1.4 + t * 0.8 + cos(p.y * 1.2 - t * 0.6));
+    float b = cos(p.y * 1.7 - t * 0.7 + sin(p.x * 1.3 + t * 0.5));
+    float c = sin((p.x + p.y) * 1.1 + t * 0.55);
+    float val = abs(a + b + c) / 3.0;
+    return pow(clamp(1.0 - val, 0.0, 1.0), 3.6);
+  }
+
+  void main() {
+    float c1 = caustic(vUv * 12.0, uTime * 0.9);
+    float c2 = caustic(vUv * 16.5 + vec2(3.1, -1.7), -uTime * 0.72);
+    float c = clamp(c1 * 0.65 + c2 * 0.55, 0.0, 1.0);
+
+    vec3 sandDark = vec3(0.025, 0.11, 0.175);
+    vec3 ridgeDark = vec3(0.05, 0.21, 0.30);
+    vec3 sandLight = vec3(0.68, 0.84, 0.91);
+    vec3 ridgeLight = vec3(0.79, 0.91, 0.96);
+
+    vec3 base = mix(
+      mix(sandLight, ridgeLight, smoothstep(-0.7, 0.85, vElev)),
+      mix(sandDark, ridgeDark, smoothstep(-0.7, 0.85, vElev)),
+      uDark
+    );
+
+    vec3 causticTint = mix(vec3(0.95, 1.0, 1.0), vec3(0.45, 0.89, 0.9), uDark);
+    vec3 col = base + causticTint * c * mix(0.24, 0.32, uDark);
+
+    // Seamless atmospheric distance fade into ocean fog
+    float fogFactor = smoothstep(4.5, 24.0, vDepth);
+    vec3 fogCol = mix(vec3(0.8, 0.9, 0.95), vec3(0.02, 0.08, 0.14), uDark);
+    col = mix(col, fogCol, fogFactor);
+
+    float alpha = 1.0 - smoothstep(0.32, 0.52, length(vUv - 0.5));
+    gl_FragColor = vec4(col, alpha * (1.0 - fogFactor * 0.55));
+  }
+`;
+
+function SeabedTerrain({ isDark }) {
+  const matRef = useRef();
+  const geometry = useMemo(() => {
+    const geo = new THREE.PlaneGeometry(44, 34, 64, 48);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const ridge =
+        Math.sin(x * 0.28) * 0.55 +
+        Math.cos(y * 0.34 + 0.8) * 0.42 +
+        Math.sin((x - y) * 0.65) * 0.18 +
+        Math.cos(x * 1.15 + y * 0.9) * 0.06;
+      pos.setZ(i, ridge);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }, []);
+
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+      uDark: { value: isDark ? 1 : 0 },
+    }),
+    []
+  );
+
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  useFrame(({ clock }) => {
+    if (!matRef.current) return;
+    matRef.current.uniforms.uTime.value = clock.getElapsedTime();
+    matRef.current.uniforms.uDark.value = isDark ? 1 : 0;
+  });
+
+  return (
+    <mesh geometry={geometry} position={[0, -9.6, -5.5]} rotation={[-Math.PI / 2, 0, 0]}>
+      <shaderMaterial
+        ref={matRef}
+        vertexShader={seabedVertexShader}
+        fragmentShader={seabedFragmentShader}
+        uniforms={uniforms}
+        transparent
+      />
+    </mesh>
+  );
+}
+
+/* ========================================================
+   3. Volumetric Underwater God-Rays (Soft Shader Falloff)
+   ======================================================== */
+const rayVertexShader = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const rayFragmentShader = /* glsl */ `
+  uniform float uTime;
+  uniform float uAlpha;
+  uniform float uSeed;
+  uniform vec3 uColor;
+  varying vec2 vUv;
+  void main() {
+    float edgeX = sin(vUv.x * 3.14159);
+    float softX = pow(clamp(edgeX, 0.0, 1.0), 2.2);
+    float vert = smoothstep(0.0, 0.65, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
+    float shimmer = 0.72 + 0.28 * sin(vUv.x * 11.0 + uTime * 0.65 + uSeed);
+    float a = softX * vert * shimmer * uAlpha;
+    gl_FragColor = vec4(uColor, a);
+  }
+`;
+
+function VolumetricRays({ isDark }) {
   const groupRef = useRef();
-  const rays = useMemo(
+  const configs = useMemo(
     () => [
-      { x: -5.2, z: -6.5, rotZ: -0.26, w: 2.3, h: 16, speed: 0.45, phase: 0.2 },
-      { x: -1.6, z: -7.5, rotZ: -0.18, w: 3.1, h: 18, speed: 0.32, phase: 1.4 },
-      { x: 2.1, z: -6.8, rotZ: -0.12, w: 2.7, h: 17, speed: 0.38, phase: 2.7 },
-      { x: 5.4, z: -7.2, rotZ: -0.22, w: 2.1, h: 15, speed: 0.5, phase: 4.0 },
+      { x: -5.4, z: -6.8, rotZ: -0.24, w: 3.4, h: 19, seed: 0.4, speed: 0.3 },
+      { x: -1.8, z: -8.0, rotZ: -0.15, w: 4.4, h: 21, seed: 1.9, speed: 0.24 },
+      { x: 1.8, z: -7.2, rotZ: -0.09, w: 4.0, h: 20, seed: 3.2, speed: 0.28 },
+      { x: 5.2, z: -7.8, rotZ: -0.2, w: 3.2, h: 18, seed: 4.7, speed: 0.34 },
     ],
     []
   );
 
-  const rayTexture = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 64;
-    c.height = 256;
-    const ctx = c.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 0, 256);
-    g.addColorStop(0, 'rgba(165,243,229,0.55)');
-    g.addColorStop(0.45, 'rgba(55,214,208,0.2)');
-    g.addColorStop(1, 'rgba(8,126,171,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 256);
-    // Soft horizontal fade
-    const hFade = ctx.createLinearGradient(0, 0, 64, 0);
-    hFade.addColorStop(0, 'rgba(0,0,0,1)');
-    hFade.addColorStop(0.5, 'rgba(0,0,0,0)');
-    hFade.addColorStop(1, 'rgba(0,0,0,1)');
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = hFade;
-    ctx.fillRect(0, 0, 64, 256);
-    const tex = new THREE.CanvasTexture(c);
-    return tex;
-  }, []);
+  const materials = useMemo(
+    () =>
+      configs.map(
+        (c) =>
+          new THREE.ShaderMaterial({
+            vertexShader: rayVertexShader,
+            fragmentShader: rayFragmentShader,
+            uniforms: {
+              uTime: { value: 0 },
+              uAlpha: { value: isDark ? 0.14 : 0.11 },
+              uSeed: { value: c.seed },
+              uColor: { value: new THREE.Color(isDark ? '#8EE3EB' : '#FFFFFF') },
+            },
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            side: THREE.DoubleSide,
+          })
+      ),
+    [configs]
+  );
 
-  useEffect(() => () => rayTexture.dispose(), [rayTexture]);
+  useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
 
   useFrame(({ clock }) => {
-    if (!groupRef.current) return;
     const t = clock.getElapsedTime();
-    groupRef.current.children.forEach((mesh, idx) => {
-      const cfg = rays[idx];
-      mesh.rotation.z = cfg.rotZ + Math.sin(t * cfg.speed + cfg.phase) * 0.05;
-      mesh.material.opacity = (isDark ? 0.24 : 0.2) + Math.sin(t * 0.55 + cfg.phase) * 0.06;
+    if (!groupRef.current) return;
+    materials.forEach((mat, i) => {
+      const cfg = configs[i];
+      mat.uniforms.uTime.value = t;
+      mat.uniforms.uAlpha.value = (isDark ? 0.15 : 0.11) + Math.sin(t * 0.4 + cfg.seed) * 0.03;
+      mat.uniforms.uColor.value.set(isDark ? '#8EE3EB' : '#F4FBFE');
+      const mesh = groupRef.current.children[i];
+      if (mesh) mesh.rotation.z = cfg.rotZ + Math.sin(t * cfg.speed + cfg.seed) * 0.035;
     });
   });
 
   return (
-    <group ref={groupRef} position={[0, 5.2, 0]}>
-      {rays.map((r, i) => (
-        <mesh key={i} position={[r.x, -3.5, r.z]} rotation={[0, 0, r.rotZ]}>
-          <planeGeometry args={[r.w, r.h]} />
+    <group ref={groupRef} position={[0, 6.2, 0]}>
+      {configs.map((c, i) => (
+        <mesh
+          key={i}
+          position={[c.x, -4.6, c.z]}
+          rotation={[0, 0, c.rotZ]}
+          material={materials[i]}
+        >
+          <planeGeometry args={[c.w, c.h]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/* ========================================================
+   4. Realistic PBR Deep-Sea Glass Observation Orb (Bathysphere Beacon)
+   ======================================================== */
+function BathysphereBeacon({ scrollRef, isDark }) {
+  const rootRef = useRef();
+  const rotorRef = useRef();
+  const coreRef = useRef();
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    const s = scrollRef.current;
+
+    if (rootRef.current) {
+      rootRef.current.position.x = 2.75 - s * 2.2 + Math.sin(t * 0.28) * 0.18;
+      rootRef.current.position.y = 0.2 + s * 3.8 + Math.sin(t * 0.45) * 0.2;
+      rootRef.current.position.z = -2.2 - s * 5.2;
+      rootRef.current.rotation.y = t * 0.1 + s * 1.4;
+      const sc = Math.max(0.55, 1.0 - s * 0.28);
+      rootRef.current.scale.setScalar(sc);
+    }
+    if (rotorRef.current) {
+      rotorRef.current.rotation.z = t * 0.2;
+      rotorRef.current.rotation.x = Math.sin(t * 0.25) * 0.12 + 0.35;
+    }
+    if (coreRef.current) {
+      const pulse = 0.94 + Math.sin(t * 1.4) * 0.06;
+      coreRef.current.scale.setScalar(pulse);
+    }
+  });
+
+  const metalColor = isDark ? '#1e3e52' : '#537b92';
+
+  return (
+    <group ref={rootRef} position={[2.75, 0.2, -2.2]}>
+      {/* Thick PBR optical glass sphere dome */}
+      <mesh>
+        <sphereGeometry args={[1.45, 48, 48]} />
+        <meshPhysicalMaterial
+          color={isDark ? '#70cbd8' : '#bce8f0'}
+          transparent
+          opacity={isDark ? 0.22 : 0.28}
+          roughness={0.08}
+          metalness={0.08}
+          clearcoat={1}
+          clearcoatRoughness={0.06}
+          reflectivity={0.95}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Brushed titanium equatorial structural ring */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.48, 0.055, 18, 96]} />
+        <meshStandardMaterial color={metalColor} metalness={0.88} roughness={0.28} />
+      </mesh>
+
+      {/* Brushed titanium meridian arch */}
+      <mesh rotation={[0, 0.4, 0]}>
+        <torusGeometry args={[1.48, 0.032, 14, 96]} />
+        <meshStandardMaterial color={metalColor} metalness={0.86} roughness={0.3} />
+      </mesh>
+
+      {/* Gyroscopic navigation ring */}
+      <mesh ref={rotorRef}>
+        <torusGeometry args={[1.95, 0.018, 12, 96]} />
+        <meshStandardMaterial
+          color={isDark ? '#58beca' : '#087EAB'}
+          metalness={0.75}
+          roughness={0.25}
+          emissive={isDark ? '#1b6d7c' : '#065273'}
+          emissiveIntensity={0.45}
+        />
+      </mesh>
+
+      {/* Top/Bottom precision viewport caps */}
+      <mesh position={[0, 1.44, 0]}>
+        <cylinderGeometry args={[0.38, 0.48, 0.14, 32]} />
+        <meshStandardMaterial color={metalColor} metalness={0.9} roughness={0.26} />
+      </mesh>
+      <mesh position={[0, -1.44, 0]}>
+        <cylinderGeometry args={[0.48, 0.34, 0.16, 32]} />
+        <meshStandardMaterial color={metalColor} metalness={0.9} roughness={0.26} />
+      </mesh>
+
+      {/* Internal calm navigation beacon core */}
+      <mesh ref={coreRef}>
+        <sphereGeometry args={[0.46, 32, 32]} />
+        <meshStandardMaterial
+          color="#CFF6F2"
+          emissive="#37D6D0"
+          emissiveIntensity={isDark ? 1.1 : 0.6}
+          roughness={0.2}
+          transparent
+          opacity={0.75}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+/* ========================================================
+   5. Naturalistic Fresnel-Shaded Jellyfish with Flowing Tentacles
+   ======================================================== */
+const jellyVertexShader = /* glsl */ `
+  uniform float uTime;
+  varying vec3 vNormal;
+  varying vec3 vViewPos;
+  varying float vHeight;
+  void main() {
+    vec3 p = position;
+    float margin = smoothstep(0.32, -0.18, p.y);
+    float pulse = sin(uTime * 1.85 - margin * 1.4);
+    p.xz *= 1.0 + pulse * 0.12 * margin;
+    p.y += sin(uTime * 1.85) * 0.04 * (1.0 - margin);
+    vHeight = p.y;
+    vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+    vNormal = normalize(normalMatrix * normal);
+    vViewPos = -mvPos.xyz;
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const jellyFragmentShader = /* glsl */ `
+  uniform vec3 uCoreColor;
+  uniform vec3 uRimColor;
+  varying vec3 vNormal;
+  varying vec3 vViewPos;
+  varying float vHeight;
+  void main() {
+    float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPos))), 2.1);
+    float rimFade = smoothstep(-0.22, 0.35, vHeight);
+    vec3 col = mix(uCoreColor, uRimColor, fresnel * 0.85 + 0.15);
+    float alpha = (0.14 + fresnel * 0.62) * (0.65 + rimFade * 0.35);
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+function RealisticJellyfish({ position, scale = 1, speed = 1, phase = 0, rimColor = '#8BE8E5' }) {
+  const groupRef = useRef();
+  const tentacleRefs = useRef([]);
+
+  // Authentic curved bell silhouette via LatheGeometry
+  const bellGeometry = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.0, 0.56),
+      new THREE.Vector2(0.22, 0.53),
+      new THREE.Vector2(0.42, 0.42),
+      new THREE.Vector2(0.55, 0.24),
+      new THREE.Vector2(0.58, 0.04),
+      new THREE.Vector2(0.52, -0.08),
+      new THREE.Vector2(0.42, -0.14),
+    ];
+    return new THREE.LatheGeometry(pts, 36);
+  }, []);
+
+  const tentacleGeos = useMemo(() => {
+    return Array.from({ length: 8 }, (_, i) => {
+      const a = (i / 8) * Math.PI * 2;
+      const r = i % 2 === 0 ? 0.34 : 0.19;
+      const len = i % 2 === 0 ? 1.55 : 1.1;
+      const curvePts = [];
+      for (let s = 0; s <= 6; s++) {
+        const t = s / 6;
+        curvePts.push(
+          new THREE.Vector3(
+            Math.cos(a) * r + Math.sin(t * 3.0 + i) * 0.06,
+            -0.06 - t * len,
+            Math.sin(a) * r + Math.cos(t * 2.5 + i) * 0.06
+          )
+        );
+      }
+      const curve = new THREE.CatmullRomCurve3(curvePts);
+      return new THREE.TubeGeometry(curve, 16, i % 2 === 0 ? 0.009 : 0.016, 6, false);
+    });
+  }, []);
+
+  const bellMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: jellyVertexShader,
+        fragmentShader: jellyFragmentShader,
+        uniforms: {
+          uTime: { value: 0 },
+          uCoreColor: { value: new THREE.Color('#0E5E7A') },
+          uRimColor: { value: new THREE.Color(rimColor) },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      }),
+    [rimColor]
+  );
+
+  useEffect(() => {
+    return () => {
+      bellGeometry.dispose();
+      tentacleGeos.forEach((g) => g.dispose());
+      bellMat.dispose();
+    };
+  }, [bellGeometry, tentacleGeos, bellMat]);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime() * speed + phase;
+    bellMat.uniforms.uTime.value = t;
+    if (groupRef.current) {
+      groupRef.current.position.y = position[1] + Math.sin(t * 0.42) * 0.55;
+      groupRef.current.position.x = position[0] + Math.cos(t * 0.24) * 0.35;
+      groupRef.current.rotation.z = Math.sin(t * 0.32) * 0.14;
+      groupRef.current.rotation.x = Math.cos(t * 0.22) * 0.08;
+    }
+    tentacleRefs.current.forEach((mesh, i) => {
+      if (!mesh) return;
+      mesh.rotation.x = Math.sin(t * 1.45 + i * 0.6) * 0.12;
+      mesh.rotation.z = Math.cos(t * 1.2 + i * 0.8) * 0.11;
+    });
+  });
+
+  return (
+    <group ref={groupRef} position={position} scale={scale}>
+      <mesh geometry={bellGeometry} material={bellMat} />
+      {/* Subtle inner bioluminescent bell core */}
+      <mesh position={[0, 0.22, 0]}>
+        <sphereGeometry args={[0.16, 18, 14]} />
+        <meshBasicMaterial
+          color="#CFF6F2"
+          transparent
+          opacity={0.28}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+      {tentacleGeos.map((geo, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            tentacleRefs.current[i] = el;
+          }}
+          geometry={geo}
+        >
           <meshBasicMaterial
-            map={rayTexture}
+            color="#A5F3E5"
             transparent
-            opacity={isDark ? 0.22 : 0.18}
-            depthWrite={false}
+            opacity={i % 2 === 0 ? 0.24 : 0.32}
             blending={THREE.AdditiveBlending}
-            side={THREE.DoubleSide}
+            depthWrite={false}
           />
         </mesh>
       ))}
@@ -131,209 +600,102 @@ function LightRays({ isDark }) {
 }
 
 /* ========================================================
-   Hero Holographic Ocean Sphere (with Orbiting Rings)
+   6. Sculpted PBR Streamlined Fish School (Natural Swimming Undulation)
    ======================================================== */
-function HolographicSphere({ scrollRef, isDark }) {
-  const rootRef = useRef();
-  const innerRef = useRef();
-  const ring1Ref = useRef();
-  const ring2Ref = useRef();
-  const ring3Ref = useRef();
+function RealisticFishSchool({ count = 12, isDark }) {
+  const fishRefs = useRef([]);
 
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime();
-    const s = scrollRef.current;
+  // Streamlined fusiform fish body via LatheGeometry
+  const bodyGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.0, 0.56), // Snout tip
+      new THREE.Vector2(0.11, 0.44),
+      new THREE.Vector2(0.17, 0.22),
+      new THREE.Vector2(0.15, -0.05),
+      new THREE.Vector2(0.09, -0.32),
+      new THREE.Vector2(0.035, -0.52), // Tail peduncle
+    ];
+    const g = new THREE.LatheGeometry(pts, 18);
+    g.rotateX(Math.PI / 2); // Orient along +Z forward
+    g.scale(0.55, 1.0, 1.0); // Natural narrow lateral profile
+    return g;
+  }, []);
 
-    if (rootRef.current) {
-      // Gently recedes & drifts deeper into the ocean as the visitor scrolls
-      rootRef.current.position.x = 2.6 - s * 2.1 + Math.sin(t * 0.35) * 0.2;
-      rootRef.current.position.y = 0.25 + s * 4.4 + Math.sin(t * 0.55) * 0.22;
-      rootRef.current.position.z = -1.8 - s * 4.6;
-      const sc = Math.max(0.55, 1.0 - s * 0.28);
-      rootRef.current.scale.setScalar(sc);
-      rootRef.current.rotation.y = t * 0.14 + s * 2.4;
-    }
-    if (innerRef.current) {
-      innerRef.current.rotation.x = -t * 0.35;
-      innerRef.current.rotation.y = -t * 0.42;
-    }
-    if (ring1Ref.current) ring1Ref.current.rotation.z = t * 0.32;
-    if (ring2Ref.current) ring2Ref.current.rotation.y = -t * 0.28;
-    if (ring3Ref.current) ring3Ref.current.rotation.x = t * 0.24;
-  });
+  // Forked crescent caudal fin
+  const tailGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.quadraticCurveTo(0.28, 0.24, 0.42, 0.26);
+    shape.quadraticCurveTo(0.26, 0.04, 0.22, 0);
+    shape.quadraticCurveTo(0.26, -0.04, 0.42, -0.26);
+    shape.quadraticCurveTo(0.28, -0.24, 0, 0);
+    const g = new THREE.ShapeGeometry(shape);
+    g.rotateY(Math.PI / 2);
+    return g;
+  }, []);
 
-  return (
-    <group ref={rootRef} position={[2.6, 0.25, -1.8]}>
-      {/* Translucent holographic wireframe shell */}
-      <mesh>
-        <icosahedronGeometry args={[1.65, 2]} />
-        <meshBasicMaterial
-          color={isDark ? '#37D6D0' : '#087EAB'}
-          wireframe
-          transparent
-          opacity={isDark ? 0.22 : 0.18}
-        />
-      </mesh>
+  // Dorsal fin silhouette
+  const dorsalGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.quadraticCurveTo(0.08, 0.16, -0.24, 0.12);
+    shape.lineTo(-0.3, 0);
+    shape.closePath();
+    const g = new THREE.ShapeGeometry(shape);
+    g.rotateY(-Math.PI / 2);
+    return g;
+  }, []);
 
-      {/* Soft glass aqua core */}
-      <mesh>
-        <sphereGeometry args={[1.18, 32, 32]} />
-        <meshPhysicalMaterial
-          color={isDark ? '#087EAB' : '#37D6D0'}
-          emissive={isDark ? '#0A5E7A' : '#087EAB'}
-          emissiveIntensity={isDark ? 0.45 : 0.22}
-          transparent
-          opacity={isDark ? 0.26 : 0.22}
-          roughness={0.18}
-          metalness={0.2}
-        />
-      </mesh>
+  useEffect(() => {
+    return () => {
+      bodyGeo.dispose();
+      tailGeo.dispose();
+      dorsalGeo.dispose();
+    };
+  }, [bodyGeo, tailGeo, dorsalGeo]);
 
-      {/* Inner rotating crystal core */}
-      <mesh ref={innerRef}>
-        <octahedronGeometry args={[0.68, 0]} />
-        <meshStandardMaterial
-          color="#A5F3E5"
-          emissive="#37D6D0"
-          emissiveIntensity={isDark ? 0.75 : 0.45}
-          transparent
-          opacity={0.78}
-          roughness={0.2}
-          metalness={0.4}
-        />
-      </mesh>
-
-      {/* Three glowing sonar / orbital rings */}
-      <mesh ref={ring1Ref} rotation={[1.2, 0.3, 0]}>
-        <torusGeometry args={[2.15, 0.018, 12, 96]} />
-        <meshBasicMaterial color="#A5F3E5" transparent opacity={0.55} />
-      </mesh>
-      <mesh ref={ring2Ref} rotation={[0.5, 1.1, 0.4]}>
-        <torusGeometry args={[2.45, 0.012, 10, 96]} />
-        <meshBasicMaterial color="#37D6D0" transparent opacity={0.38} />
-      </mesh>
-      <mesh ref={ring3Ref} rotation={[1.8, -0.5, 0.2]}>
-        <torusGeometry args={[2.8, 0.009, 10, 96]} />
-        <meshBasicMaterial color="#087EAB" transparent opacity={0.42} />
-      </mesh>
-    </group>
-  );
-}
-
-/* ========================================================
-   Graceful Animated Jellyfish (Translucent Bell + Swaying Tentacles)
-   ======================================================== */
-function Jellyfish({ position, scale = 1, speed = 1, phase = 0, color = '#37D6D0' }) {
-  const groupRef = useRef();
-  const bellRef = useRef();
-  const tentaclesRef = useRef();
-
-  const tentacleAngles = useMemo(() => [0, 1.05, 2.1, 3.15, 4.2, 5.25], []);
-
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime() * speed + phase;
-    if (groupRef.current) {
-      groupRef.current.position.y = position[1] + Math.sin(t * 0.55) * 0.65;
-      groupRef.current.position.x = position[0] + Math.cos(t * 0.32) * 0.4;
-      groupRef.current.rotation.z = Math.sin(t * 0.4) * 0.14;
-    }
-    if (bellRef.current) {
-      const pulse = 1 + Math.sin(t * 1.9) * 0.1;
-      bellRef.current.scale.set(pulse, 1 / (0.94 + pulse * 0.08), pulse);
-    }
-    if (tentaclesRef.current) {
-      tentaclesRef.current.children.forEach((mesh, i) => {
-        mesh.rotation.x = Math.sin(t * 1.7 + i * 0.7) * 0.18;
-        mesh.rotation.z = Math.cos(t * 1.4 + i * 0.9) * 0.16;
-      });
-    }
-  });
-
-  return (
-    <group ref={groupRef} position={position} scale={scale}>
-      {/* Glowing translucent umbrella dome */}
-      <mesh ref={bellRef}>
-        <sphereGeometry args={[0.55, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
-        <meshBasicMaterial
-          color={color}
-          transparent
-          opacity={0.28}
-          blending={THREE.AdditiveBlending}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-        />
-      </mesh>
-      {/* Inner glow rim */}
-      <mesh position={[0, 0.06, 0]}>
-        <sphereGeometry args={[0.34, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-        <meshBasicMaterial
-          color="#A5F3E5"
-          transparent
-          opacity={0.38}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-        />
-      </mesh>
-      {/* Delicate swaying tentacles */}
-      <group ref={tentaclesRef} position={[0, -0.02, 0]}>
-        {tentacleAngles.map((a, i) => (
-          <mesh
-            key={i}
-            position={[Math.cos(a) * 0.24, -0.58, Math.sin(a) * 0.24]}
-          >
-            <cylinderGeometry args={[0.015, 0.004, 1.15, 5]} />
-            <meshBasicMaterial
-              color="#A5F3E5"
-              transparent
-              opacity={0.3}
-              blending={THREE.AdditiveBlending}
-              depthWrite={false}
-            />
-          </mesh>
-        ))}
-      </group>
-    </group>
-  );
-}
-
-/* ========================================================
-   Calm Minimal School of Low-Poly Fish
-   ======================================================== */
-function FishSchool({ count = 10, isDark }) {
-  const refs = useRef([]);
   const fishMeta = useMemo(
     () =>
-      Array.from({ length: count }, (_, i) => ({
-        radiusX: 4.5 + (i % 4) * 1.45,
-        radiusZ: 3.2 + (i % 3) * 1.6,
-        baseY: -5.5 + (i % 5) * 1.9,
-        speed: 0.14 + (i % 4) * 0.045,
-        phase: (i / count) * Math.PI * 2,
-        scale: 0.24 + (i % 3) * 0.07,
-        dir: i % 2 === 0 ? 1 : -1,
-      })),
+      Array.from({ length: count }, (_, i) => {
+        const lane = i % 2 === 0 ? 1 : -1;
+        return {
+          radiusX: 5.2 + (i % 4) * 1.4,
+          radiusZ: 3.4 + (i % 3) * 1.7,
+          baseY: -6.0 + (i % 5) * 1.85,
+          speed: 0.13 + (i % 4) * 0.032,
+          phase: (i / count) * Math.PI * 2,
+          scale: 0.36 + (i % 3) * 0.09,
+          dir: lane,
+        };
+      }),
     [count]
   );
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     fishMeta.forEach((cfg, i) => {
-      const fish = refs.current[i];
+      const fish = fishRefs.current[i];
       if (!fish) return;
       const a = t * cfg.speed * cfg.dir + cfg.phase;
       const x = Math.cos(a) * cfg.radiusX;
-      const z = -5.5 + Math.sin(a) * cfg.radiusZ;
-      const y = cfg.baseY + Math.sin(t * 0.8 + cfg.phase) * 0.32;
+      const z = -6.2 + Math.sin(a) * cfg.radiusZ;
+      const y = cfg.baseY + Math.sin(t * 0.65 + cfg.phase) * 0.25;
       fish.position.set(x, y, z);
-      // Tangent heading
+
       const dx = -Math.sin(a) * cfg.radiusX * cfg.dir;
       const dz = Math.cos(a) * cfg.radiusZ * cfg.dir;
-      fish.rotation.y = Math.atan2(dx, dz);
-      // Gentle tail wiggle via subtle yaw wobble
+      const heading = Math.atan2(dx, dz);
+      // Natural slight body swim yaw
+      fish.rotation.y = heading + Math.sin(t * 5.2 + cfg.phase) * 0.06;
+
+      // Tail beat
       const tail = fish.children[1];
-      if (tail) tail.rotation.y = Math.sin(t * 6.5 + cfg.phase) * 0.35;
+      if (tail) tail.rotation.y = Math.sin(t * 6.8 + cfg.phase) * 0.38;
     });
   });
+
+  const bodyColor = isDark ? '#78b4c9' : '#2f7292';
+  const finColor = isDark ? '#5496ad' : '#1b5a77';
 
   return (
     <group>
@@ -341,26 +703,36 @@ function FishSchool({ count = 10, isDark }) {
         <group
           key={i}
           ref={(el) => {
-            refs.current[i] = el;
+            fishRefs.current[i] = el;
           }}
           scale={cfg.scale}
         >
-          {/* Sleek body cone */}
-          <mesh rotation={[Math.PI / 2, 0, 0]} scale={[0.55, 1.5, 0.85]}>
-            <octahedronGeometry args={[0.5, 1]} />
-            <meshBasicMaterial
-              color={isDark ? (i % 3 === 0 ? '#A5F3E5' : '#37D6D0') : '#087EAB'}
+          <mesh geometry={bodyGeo}>
+            <meshStandardMaterial
+              color={bodyColor}
+              metalness={0.74}
+              roughness={0.28}
               transparent
-              opacity={isDark ? 0.34 : 0.28}
+              opacity={isDark ? 0.68 : 0.56}
             />
           </mesh>
-          {/* Tail fin */}
-          <mesh position={[0, 0, -0.95]} rotation={[-Math.PI / 2, 0, 0]}>
-            <coneGeometry args={[0.38, 0.65, 3]} />
-            <meshBasicMaterial
-              color={isDark ? '#37D6D0' : '#087EAB'}
+          <mesh geometry={tailGeo} position={[0, 0, -0.5]}>
+            <meshStandardMaterial
+              color={finColor}
+              metalness={0.4}
+              roughness={0.45}
               transparent
-              opacity={isDark ? 0.28 : 0.22}
+              opacity={isDark ? 0.5 : 0.4}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          <mesh geometry={dorsalGeo} position={[0, 0.14, 0.06]}>
+            <meshStandardMaterial
+              color={finColor}
+              metalness={0.35}
+              roughness={0.5}
+              transparent
+              opacity={isDark ? 0.44 : 0.36}
               side={THREE.DoubleSide}
             />
           </mesh>
@@ -371,11 +743,73 @@ function FishSchool({ count = 10, isDark }) {
 }
 
 /* ========================================================
-   Rising Micro-Bubbles & Marine Snow Particles
+   7. Physics-Inspired Translucent Rising Bubbles (Instanced PBR)
    ======================================================== */
-function OceanParticles({ count = 180, isDark }) {
-  const pointsRef = useRef();
+function PhysicsBubbles({ count = 42, isDark }) {
+  const instRef = useRef();
+  const dummy = useMemo(() => new THREE.Object3D(), []);
 
+  const bubbles = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => {
+        const rand = (s) => {
+          const x = Math.sin((i + 1) * s * 12.9898) * 43758.5453;
+          return x - Math.floor(x);
+        };
+        const r = 0.025 + rand(2.3) * 0.068;
+        return {
+          x0: (rand(1.1) - 0.5) * 20,
+          y: (rand(3.7) - 0.5) * 24,
+          z: -9 + rand(5.1) * 11,
+          r,
+          // Realistic buoyancy: larger bubbles rise noticeably faster
+          speed: 0.38 + r * 9.5 + rand(7.3) * 0.18,
+          wobbleAmp: 0.12 + rand(8.9) * 0.18,
+          wobbleFreq: 1.0 + rand(4.7) * 1.4,
+          phase: rand(9.1) * Math.PI * 2,
+        };
+      }),
+    [count]
+  );
+
+  useFrame(({ clock }, delta) => {
+    if (!instRef.current) return;
+    const t = clock.getElapsedTime();
+    const dt = Math.min(delta, 0.05);
+    bubbles.forEach((b, i) => {
+      b.y += b.speed * dt;
+      if (b.y > 9) b.y = -11;
+      const wx = Math.sin(t * b.wobbleFreq + b.phase) * b.wobbleAmp;
+      const wz = Math.cos(t * b.wobbleFreq * 0.8 + b.phase) * b.wobbleAmp * 0.6;
+      dummy.position.set(b.x0 + wx, b.y, b.z + wz);
+      // Slight oblate squash on rising water bubble
+      dummy.scale.set(b.r * 1.06, b.r * 0.94, b.r * 1.06);
+      dummy.updateMatrix();
+      instRef.current.setMatrixAt(i, dummy.matrix);
+    });
+    instRef.current.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={instRef} args={[null, null, count]}>
+      <sphereGeometry args={[1, 14, 12]} />
+      <meshPhysicalMaterial
+        color={isDark ? '#CFF6F2' : '#FFFFFF'}
+        transparent
+        opacity={isDark ? 0.34 : 0.42}
+        roughness={0.05}
+        metalness={0.12}
+        clearcoat={1}
+        reflectivity={1}
+        depthWrite={false}
+      />
+    </instancedMesh>
+  );
+}
+
+/* Fine Floating Marine Snow Particles */
+function MarineSnow({ count = 160, isDark }) {
+  const pointsRef = useRef();
   const { positions, speeds } = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const spd = new Float32Array(count);
@@ -384,29 +818,29 @@ function OceanParticles({ count = 180, isDark }) {
         const x = Math.sin((i + 1) * s * 12.9898) * 43758.5453;
         return x - Math.floor(x);
       };
-      pos[i * 3] = (rand(1.7) - 0.5) * 24;
-      pos[i * 3 + 1] = (rand(3.1) - 0.5) * 28;
+      pos[i * 3] = (rand(1.7) - 0.5) * 26;
+      pos[i * 3 + 1] = (rand(3.1) - 0.5) * 26;
       pos[i * 3 + 2] = -12 + rand(5.3) * 14;
-      spd[i] = 0.22 + rand(7.9) * 0.55;
+      spd[i] = 0.06 + rand(7.9) * 0.14;
     }
     return { positions: pos, speeds: spd };
   }, [count]);
 
-  const bubbleTex = useMemo(() => {
+  const speckTex = useMemo(() => {
     const c = document.createElement('canvas');
-    c.width = 32;
-    c.height = 32;
+    c.width = 24;
+    c.height = 24;
     const ctx = c.getContext('2d');
-    const g = ctx.createRadialGradient(16, 16, 2, 16, 16, 15);
-    g.addColorStop(0, 'rgba(248,252,255,0.95)');
-    g.addColorStop(0.55, 'rgba(165,243,229,0.5)');
+    const g = ctx.createRadialGradient(12, 12, 1, 12, 12, 11);
+    g.addColorStop(0, 'rgba(240,252,255,0.95)');
+    g.addColorStop(0.5, 'rgba(175,235,240,0.4)');
     g.addColorStop(1, 'rgba(55,214,208,0)');
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 32, 32);
+    ctx.fillRect(0, 0, 24, 24);
     return new THREE.CanvasTexture(c);
   }, []);
 
-  useEffect(() => () => bubbleTex.dispose(), [bubbleTex]);
+  useEffect(() => () => speckTex.dispose(), [speckTex]);
 
   useFrame(({ clock }, delta) => {
     if (!pointsRef.current) return;
@@ -414,28 +848,25 @@ function OceanParticles({ count = 180, isDark }) {
     const t = clock.getElapsedTime();
     const dt = Math.min(delta, 0.05);
     for (let i = 0; i < count; i++) {
-      let y = attr.array[i * 3 + 1] + speeds[i] * dt;
-      if (y > 14) y = -14;
+      let y = attr.array[i * 3 + 1] - speeds[i] * dt;
+      if (y < -13) y = 13;
       attr.array[i * 3 + 1] = y;
-      attr.array[i * 3] += Math.sin(t * 0.6 + i) * 0.0025;
+      attr.array[i * 3] += Math.sin(t * 0.4 + i) * 0.0018;
     }
     attr.needsUpdate = true;
   });
 
   return (
-    <points key={`pts-${count}`} ref={pointsRef}>
+    <points ref={pointsRef}>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
-        map={bubbleTex}
-        color={isDark ? '#A5F3E5' : '#087EAB'}
-        size={isDark ? 0.16 : 0.14}
+        map={speckTex}
+        color={isDark ? '#BCEBF0' : '#0E7CA6'}
+        size={0.095}
         transparent
-        opacity={isDark ? 0.72 : 0.45}
+        opacity={isDark ? 0.55 : 0.34}
         depthWrite={false}
         blending={isDark ? THREE.AdditiveBlending : THREE.NormalBlending}
       />
@@ -444,36 +875,40 @@ function OceanParticles({ count = 180, isDark }) {
 }
 
 /* ========================================================
-   Scroll-Driven Depth Camera & Dynamic Underwater Fog
+   Cinematic Scroll-Triggered Camera Journey & Depth Fog
    ======================================================== */
 function OceanRig({ scrollRef, mouseRef, isDark }) {
   const { camera, scene } = useThree();
-  const colorShallow = useMemo(() => new THREE.Color('#073854'), []);
-  const colorMid = useMemo(() => new THREE.Color('#061B2C'), []);
-  const colorAbyss = useMemo(() => new THREE.Color('#030E18'), []);
-  const lightSurface = useMemo(() => new THREE.Color('#DFF2FA'), []);
-  const lightDeep = useMemo(() => new THREE.Color('#CBE6F3'), []);
+  const cShallow = useMemo(() => new THREE.Color('#083854'), []);
+  const cMid = useMemo(() => new THREE.Color('#061D30'), []);
+  const cDeep = useMemo(() => new THREE.Color('#04111D'), []);
+  const lShallow = useMemo(() => new THREE.Color('#E3F3FA'), []);
+  const lDeep = useMemo(() => new THREE.Color('#C8E4F1'), []);
   const workColor = useMemo(() => new THREE.Color(), []);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const ease = 1 - Math.exp(-3.4 * dt);
     const s = scrollRef.current;
-    const targetX = mouseRef.current.x * 0.55;
-    const targetY = -s * 3.8 + mouseRef.current.y * 0.35;
-    const targetZ = 7.4 - s * 0.85;
 
-    camera.position.x += (targetX - camera.position.x) * 0.05;
-    camera.position.y += (targetY - camera.position.y) * 0.05;
-    camera.position.z += (targetZ - camera.position.z) * 0.05;
-    camera.lookAt(mouseRef.current.x * 0.25, -s * 3.8, -3);
+    // Gentle cinematic dive trajectory from Surface -> Midwater -> Research Seabed -> Abyss
+    const targetX = mouseRef.current.x * 0.6 + Math.sin(s * Math.PI * 1.3) * 0.45;
+    const targetY = 0.25 - s * 4.5 + mouseRef.current.y * 0.32;
+    const targetZ = 7.6 - Math.sin(s * Math.PI) * 1.1;
+
+    camera.position.x += (targetX - camera.position.x) * ease;
+    camera.position.y += (targetY - camera.position.y) * ease;
+    camera.position.z += (targetZ - camera.position.z) * ease;
+
+    // Subtle upward tilt at Hero looking toward Snell's window, leveling off as you descend
+    const lookY = 0.65 - s * 5.2;
+    camera.lookAt(mouseRef.current.x * 0.25, lookY, -3.5);
 
     if (isDark) {
-      if (s < 0.5) {
-        workColor.lerpColors(colorShallow, colorMid, s * 2);
-      } else {
-        workColor.lerpColors(colorMid, colorAbyss, (s - 0.5) * 2);
-      }
+      if (s < 0.5) workColor.lerpColors(cShallow, cMid, s * 2);
+      else workColor.lerpColors(cMid, cDeep, (s - 0.5) * 2);
     } else {
-      workColor.lerpColors(lightSurface, lightDeep, s);
+      workColor.lerpColors(lShallow, lDeep, s);
     }
 
     if (scene.fog) scene.fog.color.copy(workColor);
@@ -485,42 +920,75 @@ function OceanRig({ scrollRef, mouseRef, isDark }) {
 function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
   return (
     <>
-      <fogExp2 attach="fog" args={[isDark ? '#061B2C' : '#DCEFF8', isDark ? 0.052 : 0.044]} />
-      <ambientLight intensity={isDark ? 0.65 : 0.9} color="#A5F3E5" />
-      <directionalLight position={[2, 10, 4]} intensity={isDark ? 1.1 : 1.35} color="#DCEFF8" />
-      <pointLight position={[3, 1, 2]} intensity={isDark ? 1.6 : 0.9} color="#37D6D0" distance={16} />
+      <fogExp2
+        attach="fog"
+        args={[isDark ? '#061B2C' : '#DCEFF8', isDark ? 0.056 : 0.042]}
+      />
+
+      {/* Cinematic 3-point Underwater Lighting */}
+      <hemisphereLight
+        args={[isDark ? '#8EE3EB' : '#EBF8FD', isDark ? '#04121E' : '#85BACF', isDark ? 0.9 : 1.15]}
+      />
+      <directionalLight
+        position={[1.5, 12, 3]}
+        intensity={isDark ? 1.7 : 1.9}
+        color={isDark ? '#DDF6FA' : '#FFFFFF'}
+      />
+      <pointLight
+        position={[3.2, 0.5, 1.5]}
+        intensity={isDark ? 1.4 : 0.8}
+        color="#6CE0E0"
+        distance={14}
+        decay={2}
+      />
 
       <OceanRig scrollRef={scrollRef} mouseRef={mouseRef} isDark={isDark} />
-      <LightRays isDark={isDark} />
-      <HolographicSphere scrollRef={scrollRef} isDark={isDark} />
+      <OceanSurface isDark={isDark} />
+      <SeabedTerrain isDark={isDark} />
+      <VolumetricRays isDark={isDark} />
+      <BathysphereBeacon scrollRef={scrollRef} isDark={isDark} />
 
-      {/* Graceful drifting jellyfish (minimal & balanced) */}
-      <Jellyfish
-        position={[-4.8, -0.8, -4.8]}
-        scale={isMobile ? 0.72 : 0.95}
-        speed={0.85}
-        phase={0.3}
-        color="#37D6D0"
+      {/* Two/Three naturalistic Fresnel-shaded jellyfish */}
+      <RealisticJellyfish
+        position={[-4.5, -0.6, -4.4]}
+        scale={isMobile ? 0.72 : 0.92}
+        speed={0.82}
+        phase={0.4}
+        rimColor="#9EEFEB"
       />
-      <Jellyfish
-        position={[4.6, -4.6, -5.8]}
-        scale={isMobile ? 0.65 : 0.85}
-        speed={0.72}
-        phase={2.4}
-        color="#A5F3E5"
+      <RealisticJellyfish
+        position={[4.6, -4.4, -5.6]}
+        scale={isMobile ? 0.65 : 0.82}
+        speed={0.68}
+        phase={2.5}
+        rimColor="#6CCDE0"
       />
       {!isMobile && (
-        <Jellyfish
-          position={[-3.4, -7.2, -6.4]}
-          scale={0.7}
-          speed={0.65}
-          phase={4.1}
-          color="#087EAB"
+        <RealisticJellyfish
+          position={[-3.3, -6.8, -6.2]}
+          scale={0.68}
+          speed={0.62}
+          phase={4.3}
+          rimColor="#A5F3E5"
         />
       )}
 
-      <FishSchool key={`fish-${isMobile ? 6 : 10}`} count={isMobile ? 6 : 10} isDark={isDark} />
-      <OceanParticles key={`bubbles-${isMobile ? 95 : 175}`} count={isMobile ? 95 : 175} isDark={isDark} />
+      {/* Keyed by count so resize NEVER mutates an existing WebGL buffer attribute size */}
+      <RealisticFishSchool
+        key={`fish-${isMobile ? 6 : 12}`}
+        count={isMobile ? 6 : 12}
+        isDark={isDark}
+      />
+      <PhysicsBubbles
+        key={`bubbles-${isMobile ? 22 : 44}`}
+        count={isMobile ? 22 : 44}
+        isDark={isDark}
+      />
+      <MarineSnow
+        key={`snow-${isMobile ? 80 : 165}`}
+        count={isMobile ? 80 : 165}
+        isDark={isDark}
+      />
     </>
   );
 }
@@ -574,14 +1042,20 @@ export function OceanScene({ theme }) {
           className="pointer-events-none fixed inset-0 z-0"
           style={{
             background: isDark
-              ? 'linear-gradient(180deg, #07314a 0%, #062135 28%, #061b2c 62%, #04121f 100%)'
-              : 'linear-gradient(180deg, #e7f4fa 0%, #dceff8 48%, #cbe6f3 100%)',
+              ? 'linear-gradient(180deg, #07334d 0%, #062135 28%, #061b2c 62%, #030e18 100%)'
+              : 'linear-gradient(180deg, #e5f3f9 0%, #d4ebf6 52%, #c1e0ee 100%)',
           }}
         >
           <Canvas
-            dpr={[1, isMobile ? 1.25 : 1.7]}
-            camera={{ position: [0, 0, 7.4], fov: 46, near: 0.1, far: 45 }}
-            gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+            dpr={[1, isMobile ? 1.2 : 1.5]}
+            camera={{ position: [0, 0.25, 7.6], fov: 44, near: 0.1, far: 48 }}
+            gl={{
+              antialias: true,
+              alpha: true,
+              powerPreference: 'high-performance',
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.08,
+            }}
             frameloop={paused ? 'demand' : 'always'}
           >
             <UnderwaterWorld
@@ -594,7 +1068,6 @@ export function OceanScene({ theme }) {
         </div>
       </WebGLErrorBoundary>
 
-      {/* Subtle Ocean Motion Toggle (tablet/desktop only so 360px phones stay clear) */}
       <button
         type="button"
         onClick={() => setPaused((p) => !p)}

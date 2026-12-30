@@ -132,8 +132,8 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
 
                         <div className="flex flex-1 flex-col p-5 sm:p-6">
                           <div className="flex items-center justify-between gap-2 mb-2.5">
-                            <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--accent-ink)]">
-                              {project.stationCode}
+                            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+                              {project.stationCode} // {project.javaVersion.toUpperCase()}
                             </span>
                             <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-ink)]">
                               {project.database}
