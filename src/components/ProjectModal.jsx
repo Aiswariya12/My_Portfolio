@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -7,6 +7,8 @@ import {
   ChevronRight,
   ExternalLink,
   Github,
+  Monitor,
+  PlayCircle,
   X,
 } from 'lucide-react';
 import { projects } from '../data/portfolioData';
@@ -14,6 +16,12 @@ import { EASE_EDITORIAL } from './MotionPrimitives';
 import { ProjectPreviewSwitch } from './ProjectPreviews';
 
 export function ProjectModal({ project, onClose, onSelectProject }) {
+  const [viewMode, setViewMode] = useState('screenshot');
+
+  useEffect(() => {
+    setViewMode('screenshot');
+  }, [project?.id]);
+
   useEffect(() => {
     if (!project) return;
     const prevOverflow = document.body.style.overflow;
@@ -135,9 +143,53 @@ export function ProjectModal({ project, onClose, onSelectProject }) {
                 </div>
               </div>
 
-              {/* Interactive UI Preview */}
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/70 p-3 sm:p-5">
-                <ProjectPreviewSwitch projectId={project.id} scope="modal" />
+              {/* Toggle Between Live Screenshot & Interactive Simulator */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                    Station Display
+                  </span>
+                  <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-1">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('screenshot')}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                        viewMode === 'screenshot'
+                          ? 'bg-[var(--accent)] text-[#061B2C]'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      <Monitor className="h-3.5 w-3.5" />
+                      <span>Live Screenshot</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('demo')}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                        viewMode === 'demo'
+                          ? 'bg-[var(--accent)] text-[#061B2C]'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      <PlayCircle className="h-3.5 w-3.5" />
+                      <span>Interactive Demo</span>
+                    </button>
+                  </div>
+                </div>
+
+                {viewMode === 'screenshot' && project.screenshot ? (
+                  <div className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#041422] shadow-lg">
+                    <img
+                      src={project.screenshot}
+                      alt={`${project.name} live screenshot`}
+                      className="w-full h-auto object-cover object-top"
+                    />
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)]/70 p-3 sm:p-5">
+                    <ProjectPreviewSwitch projectId={project.id} scope="modal" />
+                  </div>
+                )}
               </div>
 
               {/* Resume Highlights */}

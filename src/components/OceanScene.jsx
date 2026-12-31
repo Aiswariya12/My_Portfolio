@@ -580,129 +580,309 @@ function VolumetricRays({ isDark }) {
 }
 
 /* ========================================================
-   4. Realistic PBR Deep-Sea Glass Observation Orb (Bathysphere Beacon)
+   4. Detailed PBR Deep-Sea Research Submarine (Luxury Hero Centerpiece)
    ======================================================== */
-function BathysphereBeacon({ scrollRef, isDark, isMobile }) {
+function ResearchSubmarine({ scrollRef, isDark, isMobile }) {
   const rootRef = useRef();
-  const rotorRef = useRef();
-  const coreRef = useRef();
+  const propLeftRef = useRef();
+  const propRightRef = useRef();
+  const bubbleTrailRef = useRef();
+  const dummy = useMemo(() => new THREE.Object3D(), []);
   const metalMaps = useMemo(() => createBrushedMetalTextures(), []);
+
+  // Sculpted streamlined teardrop submarine pressure hull via LatheGeometry
+  const hullGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.0, -2.55), // Stern tip
+      new THREE.Vector2(0.16, -2.35),
+      new THREE.Vector2(0.38, -1.85),
+      new THREE.Vector2(0.62, -1.1),
+      new THREE.Vector2(0.76, -0.3),
+      new THREE.Vector2(0.78, 0.55),
+      new THREE.Vector2(0.72, 1.15),
+      new THREE.Vector2(0.58, 1.52), // Bow viewport collar
+    ];
+    const g = new THREE.LatheGeometry(pts, 44);
+    g.rotateX(Math.PI / 2); // Align nose along +Z
+    return g;
+  }, []);
+
+  // Soft volumetric headlight beam cone shader
+  const beamMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: rayVertexShader,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uColor;
+          uniform float uAlpha;
+          varying vec2 vUv;
+          void main() {
+            float fade = smoothstep(0.0, 0.92, vUv.y);
+            float core = pow(sin(vUv.x * 3.14159), 1.4);
+            gl_FragColor = vec4(uColor, fade * core * uAlpha);
+          }
+        `,
+        uniforms: {
+          uColor: { value: new THREE.Color('#DCF6FA') },
+          uAlpha: { value: isDark ? 0.14 : 0.06 },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      }),
+    []
+  );
+
+  // Subtle stern thruster cavitation micro-bubbles
+  const trailBubbles = useMemo(
+    () =>
+      Array.from({ length: 24 }, (_, i) => ({
+        offsetZ: -(i / 24) * 3.6 - 2.6,
+        side: i % 2 === 0 ? 0.34 : -0.34,
+        phase: i * 0.72,
+        speed: 1.4 + (i % 4) * 0.25,
+        r: 0.018 + (i % 3) * 0.012,
+      })),
+    []
+  );
 
   useEffect(() => {
     return () => {
+      hullGeo.dispose();
+      beamMat.dispose();
       metalMaps.bumpMap.dispose();
     };
-  }, [metalMaps]);
+  }, [hullGeo, beamMat, metalMaps]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const s = scrollRef.current;
+    const dt = Math.min(delta, 0.05);
+
+    beamMat.uniforms.uAlpha.value = isDark ? 0.13 : 0.05;
 
     if (rootRef.current) {
-      // On narrow portrait phones pull the beacon inward so it stays framed cleanly
-      const baseX = isMobile ? 0.55 : 2.75;
-      const baseZ = isMobile ? -3.4 : -2.2;
-      const baseScale = isMobile ? 0.72 : 1.0;
-      rootRef.current.position.x = baseX - s * (isMobile ? 0.5 : 2.2) + Math.sin(t * 0.28) * 0.16;
-      rootRef.current.position.y = (isMobile ? 0.5 : 0.2) + s * 3.8 + Math.sin(t * 0.45) * 0.2;
-      rootRef.current.position.z = baseZ - s * 5.2;
-      rootRef.current.rotation.y = t * 0.1 + s * 1.4;
-      const sc = Math.max(0.45, baseScale - s * 0.22);
+      // Cinema framing: cruise calmly through the open lower-center underwater lane,
+      // keeping both the Hero headline ("AISWARIYA Pradhan") and portrait pod 100% legible.
+      const baseX = isMobile ? -0.05 : -1.15;
+      const baseY = isMobile ? -2.35 : -2.05;
+      const baseZ = isMobile ? -4.2 : -3.4;
+      const baseScale = isMobile ? 0.54 : 0.84;
+      rootRef.current.position.x = baseX + s * (isMobile ? 0.6 : 2.35) + Math.sin(t * 0.24) * 0.14;
+      rootRef.current.position.y = baseY + s * 1.4 + Math.sin(t * 0.4) * 0.12;
+      rootRef.current.position.z = baseZ - s * 4.4;
+      rootRef.current.rotation.y = 0.96 + Math.sin(t * 0.22) * 0.045 + s * 0.28;
+      rootRef.current.rotation.x = 0.04 + s * 0.1 + Math.cos(t * 0.34) * 0.018;
+      rootRef.current.rotation.z = Math.sin(t * 0.26) * 0.018;
+      const sc = Math.max(0.38, baseScale - s * 0.2);
       rootRef.current.scale.setScalar(sc);
     }
-    if (rotorRef.current) {
-      rotorRef.current.rotation.z = t * 0.2;
-      rotorRef.current.rotation.x = Math.sin(t * 0.25) * 0.12 + 0.35;
-    }
-    if (coreRef.current) {
-      const pulse = 0.94 + Math.sin(t * 1.4) * 0.06;
-      coreRef.current.scale.setScalar(pulse);
+
+    if (propLeftRef.current) propLeftRef.current.rotation.z += dt * 7.2;
+    if (propRightRef.current) propRightRef.current.rotation.z -= dt * 7.2;
+
+    if (bubbleTrailRef.current) {
+      trailBubbles.forEach((b, i) => {
+        const cycle = (t * b.speed + b.phase) % 3.6;
+        const z = -2.45 - cycle;
+        const driftY = cycle * 0.14 + Math.sin(t * 3 + b.phase) * 0.04;
+        const driftX = b.side + Math.cos(t * 2.6 + b.phase) * 0.06;
+        const fade = Math.max(0.01, 1 - cycle / 3.6);
+        dummy.position.set(driftX, -0.05 + driftY, z);
+        dummy.scale.setScalar(b.r * (0.7 + fade * 0.6));
+        dummy.updateMatrix();
+        bubbleTrailRef.current.setMatrixAt(i, dummy.matrix);
+      });
+      bubbleTrailRef.current.instanceMatrix.needsUpdate = true;
     }
   });
 
-  const metalColor = isDark ? '#1e3e52' : '#537b92';
+  const hullColor = isDark ? '#1a3345' : '#4a6b7e';
+  const trimColor = isDark ? '#274b61' : '#65889c';
+  const accentColor = '#37D6D0';
 
   return (
-    <group ref={rootRef} position={[2.75, 0.2, -2.2]}>
-      {/* Thick PBR optical glass sphere dome (seawater IOR 1.333 + HDR reflections) */}
-      <mesh>
-        <sphereGeometry args={[1.45, 48, 48]} />
-        <meshPhysicalMaterial
-          color={isDark ? '#70cbd8' : '#bce8f0'}
-          transparent
-          opacity={isDark ? 0.24 : 0.3}
-          roughness={0.05}
-          metalness={0.08}
-          ior={1.333}
-          clearcoat={1}
-          clearcoatRoughness={0.04}
-          reflectivity={1}
-          envMapIntensity={isDark ? 1.85 : 1.4}
-          depthWrite={false}
-        />
-      </mesh>
-
-      {/* Brushed titanium equatorial structural ring with procedural bump & roughness */}
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[1.48, 0.055, 18, 96]} />
+    <group ref={rootRef} position={[2.55, 0.05, -1.6]} rotation={[0.05, -0.82, 0]}>
+      {/* Main Streamlined Pressure Hull (PBR Brushed Titanium) */}
+      <mesh geometry={hullGeo}>
         <meshStandardMaterial
-          color={metalColor}
-          metalness={0.9}
+          color={hullColor}
+          metalness={0.86}
           roughness={0.32}
           bumpMap={metalMaps.bumpMap}
-          bumpScale={0.02}
+          bumpScale={0.018}
           roughnessMap={metalMaps.roughnessMap}
-          envMapIntensity={1.65}
+          envMapIntensity={1.5}
         />
       </mesh>
 
-      {/* Brushed titanium meridian arch */}
-      <mesh rotation={[0, 0.4, 0]}>
-        <torusGeometry args={[1.48, 0.032, 14, 96]} />
-        <meshStandardMaterial
-          color={metalColor}
-          metalness={0.88}
-          roughness={0.3}
-          bumpMap={metalMaps.bumpMap}
-          bumpScale={0.015}
-          envMapIntensity={1.55}
-        />
+      {/* Precision Hull Structural Panel Bands */}
+      {[-0.85, 0.05, 0.92].map((z) => (
+        <mesh key={z} position={[0, 0, z]}>
+          <torusGeometry args={[z < -0.5 ? 0.68 : 0.78, 0.022, 12, 64]} />
+          <meshStandardMaterial color={trimColor} metalness={0.92} roughness={0.26} />
+        </mesh>
+      ))}
+
+      {/* Subtle Chamfered Champagne-Aqua Hull Stripe */}
+      <mesh position={[0, 0.02, 1.49]}>
+        <torusGeometry args={[0.585, 0.036, 14, 64]} />
+        <meshStandardMaterial color={trimColor} metalness={0.92} roughness={0.22} />
       </mesh>
 
-      {/* Gyroscopic navigation ring */}
-      <mesh ref={rotorRef}>
-        <torusGeometry args={[1.95, 0.018, 12, 96]} />
-        <meshStandardMaterial
-          color={isDark ? '#58beca' : '#087EAB'}
-          metalness={0.75}
-          roughness={0.25}
-          emissive={isDark ? '#1b6d7c' : '#065273'}
-          emissiveIntensity={0.45}
-        />
-      </mesh>
-
-      {/* Top/Bottom precision viewport caps */}
-      <mesh position={[0, 1.44, 0]}>
-        <cylinderGeometry args={[0.38, 0.48, 0.14, 32]} />
-        <meshStandardMaterial color={metalColor} metalness={0.9} roughness={0.26} />
-      </mesh>
-      <mesh position={[0, -1.44, 0]}>
-        <cylinderGeometry args={[0.48, 0.34, 0.16, 32]} />
-        <meshStandardMaterial color={metalColor} metalness={0.9} roughness={0.26} />
-      </mesh>
-
-      {/* Internal calm navigation beacon core */}
-      <mesh ref={coreRef}>
-        <sphereGeometry args={[0.46, 32, 32]} />
-        <meshStandardMaterial
-          color="#CFF6F2"
-          emissive="#37D6D0"
-          emissiveIntensity={isDark ? 1.1 : 0.6}
-          roughness={0.2}
+      {/* Hemispherical Bow Observation Glass Dome (Seawater IOR 1.333) */}
+      <mesh position={[0, 0.02, 1.48]} scale={[1, 1, 0.88]}>
+        <sphereGeometry args={[0.56, 36, 28, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
+        <meshPhysicalMaterial
+          color={isDark ? '#88dce8' : '#c8eff6'}
           transparent
-          opacity={0.75}
+          opacity={0.34}
+          roughness={0.04}
+          metalness={0.05}
+          ior={1.333}
+          clearcoat={1}
+          clearcoatRoughness={0.03}
+          reflectivity={1}
+          envMapIntensity={2.0}
         />
       </mesh>
+
+      {/* Warm Interior Cockpit Instrument Glow (cinematic warm-vs-cool contrast) */}
+      <mesh position={[0, 0.02, 1.42]}>
+        <sphereGeometry args={[0.26, 20, 18]} />
+        <meshStandardMaterial
+          color="#ffe2b5"
+          emissive="#f5b462"
+          emissiveIntensity={isDark ? 1.35 : 0.65}
+          roughness={0.3}
+          transparent
+          opacity={0.85}
+        />
+      </mesh>
+      <pointLight
+        position={[0, 0.04, 1.9]}
+        intensity={isDark ? 0.95 : 0.35}
+        color="#f5c078"
+        distance={3.6}
+        decay={2}
+      />
+
+      {/* Conning Sail Tower */}
+      <mesh position={[0, 0.92, 0.12]} scale={[0.42, 0.72, 1.15]}>
+        <boxGeometry args={[0.68, 0.72, 0.95]} />
+        <meshStandardMaterial
+          color={hullColor}
+          metalness={0.86}
+          roughness={0.34}
+          bumpMap={metalMaps.bumpMap}
+          bumpScale={0.014}
+        />
+      </mesh>
+      {/* Rounded sail cap & masts */}
+      <mesh position={[0, 1.18, 0.12]} scale={[0.42, 0.25, 1.15]}>
+        <sphereGeometry args={[0.36, 20, 14]} />
+        <meshStandardMaterial color={trimColor} metalness={0.9} roughness={0.28} />
+      </mesh>
+      <mesh position={[0, 1.42, 0.28]}>
+        <cylinderGeometry args={[0.02, 0.026, 0.56, 12]} />
+        <meshStandardMaterial color={trimColor} metalness={0.94} roughness={0.24} />
+      </mesh>
+      {/* Mast beacon light */}
+      <mesh position={[0, 1.72, 0.28]}>
+        <sphereGeometry args={[0.036, 12, 12]} />
+        <meshBasicMaterial color={accentColor} />
+      </mesh>
+      {/* Sail hydroplane dive fins */}
+      <mesh position={[0.34, 0.96, 0.22]} rotation={[0.05, 0, -0.05]} scale={[0.55, 0.05, 0.26]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={trimColor} metalness={0.88} roughness={0.3} />
+      </mesh>
+      <mesh position={[-0.34, 0.96, 0.22]} rotation={[0.05, 0, 0.05]} scale={[0.55, 0.05, 0.26]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={trimColor} metalness={0.88} roughness={0.3} />
+      </mesh>
+
+      {/* Side Research Viewport Windows (subtle warm-aqua cabin glow) */}
+      {[0.2, 0.6].map((z) => (
+        <group key={`port-${z}`}>
+          <mesh position={[0.76, 0.08, z]} rotation={[0, Math.PI / 2, 0]}>
+            <circleGeometry args={[0.075, 16]} />
+            <meshBasicMaterial color="#ffe6bf" transparent opacity={isDark ? 0.78 : 0.45} />
+          </mesh>
+          <mesh position={[-0.76, 0.08, z]} rotation={[0, -Math.PI / 2, 0]}>
+            <circleGeometry args={[0.075, 16]} />
+            <meshBasicMaterial color="#ffe6bf" transparent opacity={isDark ? 0.78 : 0.45} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Bow Floodlight Pods + Twin Volumetric Cones */}
+      {[-0.44, 0.44].map((x) => (
+        <group key={`light-${x}`} position={[x, -0.26, 1.48]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.07, 0.085, 0.18, 16]} />
+            <meshStandardMaterial color={trimColor} metalness={0.92} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 0, 0.09]}>
+            <sphereGeometry args={[0.055, 12, 12]} />
+            <meshBasicMaterial color="#F2FCFF" />
+          </mesh>
+          {/* Soft volumetric floodlight cone cutting through water */}
+          <mesh
+            position={[0, -0.18, 2.25]}
+            rotation={[-Math.PI / 2 + 0.08, 0, 0]}
+            material={beamMat}
+          >
+            <coneGeometry args={[1.05, 4.4, 24, 1, true]} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Stern Cruciform Stabilizer Fins & Rudder */}
+      <mesh position={[0, 0.0, -2.0]} scale={[1.25, 0.05, 0.56]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={trimColor} metalness={0.88} roughness={0.32} />
+      </mesh>
+      <mesh position={[0, 0.0, -2.02]} scale={[0.05, 1.25, 0.56]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={trimColor} metalness={0.88} roughness={0.32} />
+      </mesh>
+
+      {/* Dual Ducted Stern Thrusters & Counter-Rotating Brass-Titanium Propellers */}
+      {[-0.34, 0.34].map((x, idx) => (
+        <group key={`thruster-${x}`} position={[x, -0.05, -2.28]}>
+          <mesh>
+            <torusGeometry args={[0.16, 0.028, 12, 28]} />
+            <meshStandardMaterial color={trimColor} metalness={0.94} roughness={0.22} />
+          </mesh>
+          <group ref={idx === 0 ? propLeftRef : propRightRef}>
+            {[0, 1, 2, 3].map((b) => (
+              <mesh
+                key={b}
+                rotation={[0, 0.35, (b * Math.PI) / 2]}
+                position={[0, 0, 0]}
+              >
+                <boxGeometry args={[0.04, 0.27, 0.014]} />
+                <meshStandardMaterial color="#b59461" metalness={0.92} roughness={0.25} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      ))}
+
+      {/* Stern Cavitation Bubble Stream */}
+      <instancedMesh ref={bubbleTrailRef} args={[null, null, trailBubbles.length]}>
+        <sphereGeometry args={[1, 10, 8]} />
+        <meshPhysicalMaterial
+          color="#D8F8FF"
+          transparent
+          opacity={isDark ? 0.42 : 0.35}
+          roughness={0.05}
+          clearcoat={1}
+          depthWrite={false}
+        />
+      </instancedMesh>
     </group>
   );
 }
@@ -1326,7 +1506,7 @@ function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
       <DistantReef isDark={isDark} />
       <KelpForest key={`kelp-${isMobile ? 12 : 26}`} count={isMobile ? 12 : 26} isDark={isDark} />
       <VolumetricRays isDark={isDark} />
-      <BathysphereBeacon scrollRef={scrollRef} isDark={isDark} isMobile={isMobile} />
+      <ResearchSubmarine scrollRef={scrollRef} isDark={isDark} isMobile={isMobile} />
       {!isMobile && <GlidingManta isDark={isDark} />}
       <OpticalBokeh key={`bokeh-${isMobile ? 8 : 18}`} count={isMobile ? 8 : 18} isDark={isDark} />
 

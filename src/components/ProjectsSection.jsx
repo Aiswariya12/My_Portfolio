@@ -3,10 +3,11 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
   CheckCircle2,
-  ChevronDown,
   ExternalLink,
   Github,
   Layers,
+  Lock,
+  Maximize2,
 } from 'lucide-react';
 import { projects, projectUsesSkill } from '../data/portfolioData';
 import {
@@ -20,9 +21,79 @@ import { Scroll3DObject } from './Scroll3D';
 
 const filters = ['All', 'Java 17', 'MySQL', 'PostgreSQL'];
 
+function getDomain(url) {
+  if (!url) return 'research.station';
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}
+
+function ResearchMonitor({ project, onOpen }) {
+  const [imgError, setImgError] = useState(false);
+  const domain = getDomain(project.liveUrl);
+
+  return (
+    <TiltFrame maxTilt={2.6} className="w-full">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Inspect ${project.name} screenshot and interactive case study`}
+        className="group/mon relative block w-full overflow-hidden rounded-2xl border border-[#A5F3E5]/20 bg-[#041422] text-left shadow-[0_24px_64px_-18px_rgba(2,10,18,0.72),0_0_0_1px_rgba(255,255,255,0.06)] transition-all duration-500 hover:border-[#37D6D0]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+      >
+        {/* Brushed Titanium Research Console Top Bar */}
+        <div className="flex items-center gap-3 border-b border-white/10 bg-[#071f32]/95 px-4 py-2.5">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/18" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#37D6D0]/75" />
+          </div>
+
+          <div className="flex-1 min-w-0 flex items-center gap-1.5 rounded-md border border-white/10 bg-[#030e18]/70 px-2.5 py-1 font-mono text-[10.5px] text-[#DCEFF8]/85">
+            <Lock className="h-3 w-3 shrink-0 text-[#37D6D0]/85" />
+            <span className="truncate">{domain}</span>
+          </div>
+
+          <div className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#37D6D0]/30 bg-[#37D6D0]/10 px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#A5F3E5]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#37D6D0]" />
+            Live View
+          </div>
+        </div>
+
+        {/* Real Production App Screenshot (16:9 wide display frame) */}
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#061B2C]">
+          {!imgError && project.screenshot ? (
+            <img
+              src={project.screenshot}
+              alt={`${project.name} live application screenshot`}
+              loading="lazy"
+              onError={() => setImgError(true)}
+              className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/mon:scale-[1.03]"
+            />
+          ) : (
+            <ProjectCardArt project={project} />
+          )}
+
+          {/* Subtle luxury optical glass sheen */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#061B2C]/35 via-transparent to-white/10 opacity-75 transition-opacity duration-500 group-hover/mon:opacity-45"
+          />
+
+          {/* Expand / Case Study Overlay Pill */}
+          <span className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#041422]/78 backdrop-blur-md px-2.5 sm:px-3 py-1 sm:py-1.5 font-mono text-[9.5px] sm:text-[10.5px] font-medium text-[#F8FCFF] opacity-90 shadow-lg transition-all duration-300 group-hover/mon:bg-[#087EAB]/90 group-hover/mon:opacity-100">
+            <Maximize2 className="h-3 w-3" />
+            <span>Inspect Station</span>
+          </span>
+        </div>
+      </button>
+    </TiltFrame>
+  );
+}
+
 export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkill }) {
   const [activeFilter, setActiveFilter] = useState('All');
-  const [expandedId, setExpandedId] = useState(null);
 
   const visibleProjects = projects.filter((project) => {
     const matchesFilter = project.filterTags.includes(activeFilter);
@@ -33,16 +104,16 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
   return (
     <section
       id="projects"
-      className="section-divider relative py-20 sm:py-28"
+      className="section-divider relative py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 sm:mb-18">
           <div className="max-w-2xl">
             <SectionHeader
-              eyebrow="Projects · 1600m"
+              eyebrow="Featured Research Displays · 1600m"
               title="Discover My Digital"
               italicWord="Creations"
-              description="Floating underwater research stations—each built full-stack with Spring Boot 3, Spring Security, JWT authentication, Hibernate ORM, relational databases, and React.js."
+              description="Three production full-stack platforms captured live—each architected with Spring Boot 3, Spring Security, JWT authentication, Hibernate ORM, relational databases, and React.js."
             />
           </div>
 
@@ -82,7 +153,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="mb-8 inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-1.5 text-xs font-medium text-[var(--accent-ink)]"
+              className="mb-10 inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-1.5 text-xs font-medium text-[var(--accent-ink)]"
             >
               <Layers className="h-3.5 w-3.5" />
               <span>Showing stations using “{highlightedSkill}”</span>
@@ -97,153 +168,126 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
           )}
         </AnimatePresence>
 
-        {/* Floating Glass Island Project Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 items-stretch"
-        >
+        {/* Commanding Alternating Underwater Research Display Panels */}
+        <motion.div layout className="space-y-10 sm:space-y-14">
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project, idx) => {
-              const expanded = expandedId === project.id;
-              const tiltDir = idx % 3 === 0 ? 6.5 : idx % 3 === 2 ? -6.5 : 0;
-              const depthOffset = idx % 3 === 1 ? 18 : 30;
+              const reversed = idx % 2 === 1;
 
               return (
-                <motion.div
+                <motion.article
                   key={project.id}
                   layout
-                  initial={{ opacity: 0, y: 26, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ duration: 0.48, delay: idx * 0.06, ease: EASE_EDITORIAL }}
-                  className="h-full"
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.55, delay: idx * 0.05, ease: EASE_EDITORIAL }}
                 >
-                  <Scroll3DObject depth={depthOffset} tiltY={tiltDir} tiltX={4} className="h-full">
-                    <TiltFrame maxTilt={3.5} className="h-full">
-                      <SpotlightCard className="group h-full flex flex-col">
-                        <button
-                          type="button"
-                          onClick={() => onSelectProject(project)}
-                          aria-label={`Inspect ${project.name} architecture and interactive demo`}
-                          className="relative block w-full text-left overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
-                        >
-                          <ProjectCardArt project={project} />
-                        </button>
+                  <Scroll3DObject
+                    depth={20}
+                    tiltY={reversed ? -2.8 : 2.8}
+                    tiltX={2.8}
+                  >
+                    <SpotlightCard className="p-5 sm:p-7 lg:p-9 rounded-[26px]">
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+                        {/* Large 7-Col Screenshot Monitor Display */}
+                        <div className={`lg:col-span-7 ${reversed ? 'lg:order-2' : 'lg:order-1'}`}>
+                          <ResearchMonitor
+                            project={project}
+                            onOpen={() => onSelectProject(project)}
+                          />
+                        </div>
 
-                        <div className="flex flex-1 flex-col p-4 sm:p-6">
-                          <div className="flex items-center justify-between gap-2 mb-2.5">
-                            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-ink)]">
-                              {project.stationCode} // {project.javaVersion.toUpperCase()}
+                        {/* Spacious 5-Col Specification Panel */}
+                        <div className={`lg:col-span-5 ${reversed ? 'lg:order-1' : 'lg:order-2'}`}>
+                          <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                            <span className="font-serif italic text-2xl leading-none text-[var(--accent-ink)]">
+                              {project.index}
+                            </span>
+                            <span className="h-1 w-1 rounded-full bg-[var(--border-strong)]" />
+                            <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                              {project.category}
                             </span>
                             <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-ink)]">
                               {project.database}
                             </span>
                           </div>
 
-                          <h3 className="text-xl font-bold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent-ink)] transition-colors">
+                          <h3 className="text-2xl sm:text-[1.95rem] font-bold tracking-[-0.025em] text-[var(--ink)]">
                             {project.name}
                           </h3>
-                          <p className="mt-0.5 text-[13px] font-medium text-[var(--ink-secondary)]">
+                          <p className="mt-1 text-sm font-medium text-[var(--accent-ink)]">
                             {project.subtitle}
                           </p>
 
-                          <p className="mt-3 text-[13.5px] leading-[1.64] text-[var(--ink-muted)] line-clamp-4 min-h-[5.5rem]">
+                          <p className="mt-4 text-[14.5px] leading-[1.7] text-[var(--ink-secondary)]">
                             {project.summary}
                           </p>
 
-                          {/* Tech Stack Capsules */}
-                          <div className="mt-4 flex flex-wrap gap-1.5">
+                          {/* Key Features (Always Clearly Visible) */}
+                          <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+                            {project.features.map((feat) => (
+                              <li
+                                key={feat}
+                                className="flex items-start gap-2 text-[13px] text-[var(--ink-secondary)]"
+                              >
+                                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                                <span>{feat}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {/* Technology Labels */}
+                          <div className="mt-5 flex flex-wrap gap-1.5">
                             {project.techStack.map((tech) => (
                               <span
                                 key={tech}
-                                className="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)]/75 px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--ink-secondary)]"
+                                className="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)]/75 px-2.5 py-1 font-mono text-[10.5px] font-medium text-[var(--ink-secondary)]"
                               >
                                 {tech}
                               </span>
                             ))}
                           </div>
 
-                          {/* Expandable Key Features Drawer */}
-                          <div className="mt-4">
+                          {/* Functional Action Row */}
+                          <div className="mt-7 flex flex-wrap items-center gap-2.5">
+                            {project.liveUrl && (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-5 py-2.5 text-xs sm:text-[13px] font-bold text-[#061B2C] shadow-[var(--shadow-glow)] hover:brightness-105 transition-all whitespace-nowrap"
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#061B2C]" />
+                                <span>Live Demo</span>
+                                <ExternalLink className="h-3.5 w-3.5" />
+                              </a>
+                            )}
+                            {project.githubUrl && (
+                              <a
+                                href={project.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)]/75 px-4 py-2.5 text-xs sm:text-[13px] font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
+                              >
+                                <Github className="h-3.5 w-3.5" />
+                                <span>GitHub</span>
+                              </a>
+                            )}
                             <button
                               type="button"
-                              onClick={() => setExpandedId(expanded ? null : project.id)}
-                              aria-expanded={expanded}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)] hover:opacity-85 transition-opacity"
+                              onClick={() => onSelectProject(project)}
+                              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-xs sm:text-[13px] font-semibold text-[var(--accent-ink)] hover:opacity-80 transition-opacity whitespace-nowrap"
                             >
-                              <span>{expanded ? 'Hide Key Features' : 'View Key Features'}</span>
-                              <ChevronDown
-                                className={`h-3.5 w-3.5 transition-transform duration-300 ${
-                                  expanded ? 'rotate-180' : ''
-                                }`}
-                              />
+                              <span>Case Study</span>
+                              <ArrowUpRight className="h-4 w-4" />
                             </button>
-
-                            <AnimatePresence initial={false}>
-                              {expanded && (
-                                <motion.ul
-                                  initial={{ opacity: 0, height: 0 }}
-                                  animate={{ opacity: 1, height: 'auto' }}
-                                  exit={{ opacity: 0, height: 0 }}
-                                  transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
-                                  className="mt-2.5 space-y-1.5 overflow-hidden border-t border-[var(--border)] pt-2.5"
-                                >
-                                  {project.features.map((feat) => (
-                                    <li
-                                      key={feat}
-                                      className="flex items-start gap-2 text-xs text-[var(--ink-secondary)]"
-                                    >
-                                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                                      <span>{feat}</span>
-                                    </li>
-                                  ))}
-                                </motion.ul>
-                              )}
-                            </AnimatePresence>
-                          </div>
-
-                          {/* Docked Action Bar: Live Demo + GitHub + Case Study */}
-                          <div className="mt-auto pt-5">
-                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-4 border-t border-[var(--border)]">
-                              {project.liveUrl && (
-                                <a
-                                  href={project.liveUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="btn-shimmer flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-2.5 sm:px-3 py-2 text-[11px] sm:text-[11.5px] font-bold text-[#061B2C] shadow-[var(--shadow-glow)] hover:brightness-105 transition-all whitespace-nowrap"
-                                >
-                                  <span className="h-1.5 w-1.5 rounded-full bg-[#061B2C]" />
-                                  <span>Live Demo</span>
-                                  <ExternalLink className="h-3 w-3" />
-                                </a>
-                              )}
-                              {project.githubUrl && (
-                                <a
-                                  href={project.githubUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  aria-label={`${project.name} GitHub repository`}
-                                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)]/75 px-2.5 sm:px-3 py-2 text-[11px] sm:text-[11.5px] font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
-                                >
-                                  <Github className="h-3.5 w-3.5" />
-                                  <span>GitHub</span>
-                                </a>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => onSelectProject(project)}
-                                title="Open interactive demo & architecture"
-                                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--accent-ink)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors"
-                              >
-                                <ArrowUpRight className="h-4 w-4" />
-                              </button>
-                            </div>
                           </div>
                         </div>
-                      </SpotlightCard>
-                    </TiltFrame>
+                      </div>
+                    </SpotlightCard>
                   </Scroll3DObject>
-                </motion.div>
+                </motion.article>
               );
             })}
           </AnimatePresence>

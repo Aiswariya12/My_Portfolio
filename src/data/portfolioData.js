@@ -123,6 +123,7 @@ export const projects = [
     javaVersion: 'Java 17',
     liveUrl: 'https://interview-prepp-chi.vercel.app/',
     githubUrl: 'https://github.com/Aiswariya12/Interview-Prepp',
+    screenshot: '/projects/interviewprep.png',
     summary:
       'Developed a full-stack interview preparation platform featuring JWT-based authentication, role-based access control, dynamic mock tests, countdown timers, and automated result evaluation.',
     features: [
@@ -165,6 +166,7 @@ export const projects = [
     javaVersion: 'Java 17',
     liveUrl: 'https://publicvoice-frontend-production.up.railway.app/',
     githubUrl: 'https://github.com/Aiswariya12/PublicVoiceNewIndia',
+    screenshot: '/projects/publicvoice.png',
     summary:
       'Developed a civic governance platform that enables citizens to report and track public infrastructure issues, including damaged roads, drainage failures, and water leakage.',
     features: [
@@ -207,6 +209,7 @@ export const projects = [
     javaVersion: 'Java',
     liveUrl: 'https://studentadmissionmanagementplatform-production.up.railway.app/',
     githubUrl: 'https://github.com/Aiswariya12/Student_Admission_Management_Platform',
+    screenshot: '/projects/eduadmit.png',
     summary:
       'Developed a full-stack admission management platform supporting student registration, online applications, document verification, and enrollment workflows.',
     features: [
