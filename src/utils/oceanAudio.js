@@ -125,6 +125,64 @@ class OceanAudioEngine {
     osc.start(now);
     osc.stop(now + 0.16);
   }
+
+  // Layered realistic bubble burst: elastic pop + micro-spray hiss + subtle sonar ripple chime
+  playBubbleBurst() {
+    if (!this.enabled || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+
+    // 1. Hollow liquid pop transient
+    const popOsc = this.ctx.createOscillator();
+    const popGain = this.ctx.createGain();
+    popOsc.type = 'sine';
+    popOsc.frequency.setValueAtTime(240, now);
+    popOsc.frequency.exponentialRampToValueAtTime(980, now + 0.075);
+    popOsc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+    popGain.gain.setValueAtTime(0.0001, now);
+    popGain.gain.exponentialRampToValueAtTime(0.14, now + 0.012);
+    popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+    popOsc.connect(popGain);
+    popGain.connect(this.masterGain);
+    popOsc.start(now);
+    popOsc.stop(now + 0.18);
+
+    // 2. Band-passed water droplet spray noise burst
+    const len = Math.floor(this.ctx.sampleRate * 0.22);
+    const sprayBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = sprayBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+    }
+    const spray = this.ctx.createBufferSource();
+    spray.buffer = sprayBuf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(2400, now);
+    bp.frequency.exponentialRampToValueAtTime(950, now + 0.2);
+    bp.Q.value = 1.1;
+    const sprayGain = this.ctx.createGain();
+    sprayGain.gain.setValueAtTime(0.0001, now);
+    sprayGain.gain.exponentialRampToValueAtTime(0.11, now + 0.018);
+    sprayGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    spray.connect(bp);
+    bp.connect(sprayGain);
+    sprayGain.connect(this.masterGain);
+    spray.start(now);
+
+    // 3. Delicate sonar wave harmonic echo
+    const pingOsc = this.ctx.createOscillator();
+    const pingGain = this.ctx.createGain();
+    pingOsc.type = 'sine';
+    pingOsc.frequency.setValueAtTime(1180, now + 0.04);
+    pingOsc.frequency.exponentialRampToValueAtTime(880, now + 0.85);
+    pingGain.gain.setValueAtTime(0.0001, now + 0.04);
+    pingGain.gain.exponentialRampToValueAtTime(0.055, now + 0.07);
+    pingGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.92);
+    pingOsc.connect(pingGain);
+    pingGain.connect(this.masterGain);
+    pingOsc.start(now + 0.04);
+    pingOsc.stop(now + 0.95);
+  }
 }
 
 export const oceanAudio = new OceanAudioEngine();

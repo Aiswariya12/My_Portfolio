@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { Navbar } from './components/Navbar';
 import { CursorAura, ScrollProgress, ScrollToTopRing } from './components/MotionPrimitives';
 import { OceanScene } from './components/OceanScene';
+import { BubblePortalPopup } from './components/BubblePortalPopup';
 import { DepthGauge } from './components/DepthGauge';
 import { Hero } from './components/Hero';
 import { TechMarquee } from './components/TechMarquee';
@@ -30,6 +31,7 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [activePortal, setActivePortal] = useState(null);
   const [highlightedSkill, setHighlightedSkill] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
@@ -68,13 +70,13 @@ export default function App() {
     };
   }, []);
 
-  // Pause smooth scrolling while full-screen modal is open
+  // Pause smooth scrolling while any modal or bubble portal popup is open
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (selectedProject || resumeOpen) lenis.stop();
+    if (selectedProject || resumeOpen || activePortal) lenis.stop();
     else lenis.start();
-  }, [selectedProject, resumeOpen]);
+  }, [selectedProject, resumeOpen, activePortal]);
 
   useEffect(() => {
     return () => {
@@ -94,6 +96,29 @@ export default function App() {
 
   const handleBottleLaunch = useCallback(() => {
     oceanAudio.playBubblePop();
+  }, []);
+
+  const handleBubbleBurstSound = useCallback(() => {
+    oceanAudio.playBubbleBurst();
+  }, []);
+
+  const handleBubblePop = useCallback((payload) => {
+    setActivePortal(payload);
+  }, []);
+
+  const handleJumpSection = useCallback((href) => {
+    setActivePortal(null);
+    window.setTimeout(() => {
+      const target = document.querySelector(href);
+      if (target) {
+        if (lenisRef.current) {
+          lenisRef.current.start();
+          lenisRef.current.scrollTo(target, { duration: 1.0 });
+        } else {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    }, 120);
   }, []);
 
   const applyTheme = (nextTheme) => {
@@ -156,8 +181,13 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen text-[var(--ink)]">
-        {/* Real-time Three.js / React Three Fiber Underwater Ocean World */}
-        <OceanScene theme={theme} />
+        {/* Real-time Three.js / React Three Fiber Underwater Ocean World + Clickable Bubble Portals */}
+        <OceanScene
+          theme={theme}
+          onBubblePop={handleBubblePop}
+          onBubbleBurstSound={handleBubbleBurstSound}
+          portalOpen={Boolean(activePortal || selectedProject || resumeOpen)}
+        />
 
         <ScrollProgress />
         <CursorAura />
@@ -197,6 +227,12 @@ export default function App() {
         </main>
 
         <Footer />
+
+        <BubblePortalPopup
+          portal={activePortal}
+          onClose={() => setActivePortal(null)}
+          onJumpSection={handleJumpSection}
+        />
 
         <ProjectModal
           project={selectedProject}

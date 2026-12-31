@@ -9,6 +9,10 @@ import {
   createContactShadowTexture,
   createRockBumpTexture,
 } from '../utils/oceanTextures';
+import {
+  BUBBLE_PORTALS,
+  InteractivePortalBubbles,
+} from './BubblePortalSystem';
 
 /* ErrorBoundary protects page if WebGL fails or context is lost */
 class WebGLErrorBoundary extends Component {
@@ -1254,11 +1258,13 @@ function RealisticFishSchool({ count = 12, isDark }) {
 }
 
 /* ========================================================
-   7. Physics-Inspired Translucent Rising Bubbles (Instanced PBR)
+   7. Physics-Inspired Translucent Rising Bubbles (Instanced PBR + Screen Hit Tracking)
    ======================================================== */
-function PhysicsBubbles({ count = 42, isDark }) {
+function PhysicsBubbles({ count = 42, isDark, ambientBubbleScreenRef }) {
+  const { camera, size } = useThree();
   const instRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
+  const projVec = useMemo(() => new THREE.Vector3(), []);
 
   const bubbles = useMemo(
     () =>
@@ -1267,7 +1273,7 @@ function PhysicsBubbles({ count = 42, isDark }) {
           const x = Math.sin((i + 1) * s * 12.9898) * 43758.5453;
           return x - Math.floor(x);
         };
-        const r = 0.025 + rand(2.3) * 0.068;
+        const r = 0.032 + rand(2.3) * 0.072;
         return {
           x0: (rand(1.1) - 0.5) * 20,
           y: (rand(3.7) - 0.5) * 24,
@@ -1278,6 +1284,7 @@ function PhysicsBubbles({ count = 42, isDark }) {
           wobbleAmp: 0.12 + rand(8.9) * 0.18,
           wobbleFreq: 1.0 + rand(4.7) * 1.4,
           phase: rand(9.1) * Math.PI * 2,
+          popCooldown: 0,
         };
       }),
     [count]
@@ -1287,7 +1294,19 @@ function PhysicsBubbles({ count = 42, isDark }) {
     if (!instRef.current) return;
     const t = clock.getElapsedTime();
     const dt = Math.min(delta, 0.05);
+    const hits = ambientBubbleScreenRef ? ambientBubbleScreenRef.current : null;
+    if (hits) hits.length = 0;
+
     bubbles.forEach((b, i) => {
+      if (b.popCooldown > 0) {
+        b.popCooldown = Math.max(0, b.popCooldown - dt);
+        dummy.position.set(b.x0, b.y, b.z);
+        dummy.scale.setScalar(0.0001);
+        dummy.updateMatrix();
+        instRef.current.setMatrixAt(i, dummy.matrix);
+        return;
+      }
+
       b.y += b.speed * dt;
       if (b.y > 9) b.y = -11;
       const wx = Math.sin(t * b.wobbleFreq + b.phase) * b.wobbleAmp;
@@ -1295,13 +1314,38 @@ function PhysicsBubbles({ count = 42, isDark }) {
       // Boyle's law inspired expansion: bubbles grow subtly as pressure drops near the surface
       const expansion = 1 + Math.max(0, (b.y + 11) / 20) * 0.32;
       const rad = b.r * expansion;
-      dummy.position.set(b.x0 + wx, b.y, b.z + wz);
+      const px = b.x0 + wx;
+      const pz = b.z + wz;
+      dummy.position.set(px, b.y, pz);
       dummy.scale.set(rad * 1.07, rad * 0.93, rad * 1.07);
       dummy.updateMatrix();
       instRef.current.setMatrixAt(i, dummy.matrix);
+
+      // Expose in-front screen coordinates so clicking ambient bubbles triggers explosions too
+      if (hits && pz < camera.position.z - 0.6) {
+        projVec.set(px, b.y, pz).project(camera);
+        if (projVec.z > -1 && projVec.z < 1) {
+          const sx = (projVec.x * 0.5 + 0.5) * size.width;
+          const sy = (-projVec.y * 0.5 + 0.5) * size.height;
+          if (sx >= 0 && sx <= size.width && sy >= 0 && sy <= size.height) {
+            hits.push({ idx: i, x: sx, y: sy, r: Math.max(22, rad * 260) });
+          }
+        }
+      }
     });
     instRef.current.instanceMatrix.needsUpdate = true;
   });
+
+  // Expose pop trigger helper so clicked ambient bubble temporarily hides & regrows
+  useEffect(() => {
+    if (!ambientBubbleScreenRef) return;
+    ambientBubbleScreenRef.popIndex = (idx) => {
+      if (bubbles[idx]) {
+        bubbles[idx].popCooldown = 3.2;
+        bubbles[idx].y = -11;
+      }
+    };
+  }, [ambientBubbleScreenRef, bubbles]);
 
   return (
     <instancedMesh ref={instRef} args={[null, null, count]}>
@@ -1532,7 +1576,18 @@ function OceanRig({ scrollRef, mouseRef, isDark, shimmerLightRef }) {
   return null;
 }
 
-function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
+function UnderwaterWorld({
+  scrollRef,
+  mouseRef,
+  isDark,
+  isMobile,
+  hoveredIdRef,
+  portalRequestRef,
+  ambientBurstRef,
+  ambientBubbleScreenRef,
+  onTrackUpdate,
+  onBubbleBurstComplete,
+}) {
   const shimmerLightRef = useRef();
 
   return (
@@ -1616,17 +1671,29 @@ function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
         key={`bubbles-${isMobile ? 22 : 44}`}
         count={isMobile ? 22 : 44}
         isDark={isDark}
+        ambientBubbleScreenRef={ambientBubbleScreenRef}
       />
       <MarineSnow
         key={`snow-${isMobile ? 80 : 165}`}
         count={isMobile ? 80 : 165}
         isDark={isDark}
       />
+      <InteractivePortalBubbles
+        isDark={isDark}
+        isMobile={isMobile}
+        mouseRef={mouseRef}
+        scrollRef={scrollRef}
+        hoveredIdRef={hoveredIdRef}
+        portalRequestRef={portalRequestRef}
+        ambientBurstRef={ambientBurstRef}
+        onTrackUpdate={onTrackUpdate}
+        onBubbleBurstComplete={onBubbleBurstComplete}
+      />
     </>
   );
 }
 
-export function OceanScene({ theme }) {
+export function OceanScene({ theme, onBubblePop, onBubbleBurstSound, portalOpen }) {
   const isDark = theme === 'dark';
   const [webglOk, setWebglOk] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -1634,6 +1701,40 @@ export function OceanScene({ theme }) {
   const [isMobile, setIsMobile] = useState(false);
   const scrollRef = useRef(0);
   const mouseRef = useRef({ x: 0, y: 0 });
+  const hoveredIdRef = useRef(null);
+  const portalRequestRef = useRef(null);
+  const ambientBurstRef = useRef([]);
+  const ambientBubbleScreenRef = useRef([]);
+  const ambientCycleRef = useRef(0);
+  const hitButtonRefs = useRef({});
+  const portalOpenRef = useRef(portalOpen);
+  portalOpenRef.current = portalOpen;
+
+  // Directly mutate hit-target transforms inside rAF -> 0 React re-renders per frame!
+  const handleTrackUpdate = useMemo(
+    () => (projected) => {
+      const blocked = portalOpenRef.current;
+      for (let i = 0; i < projected.length; i++) {
+        const p = projected[i];
+        const el = hitButtonRefs.current[p.id];
+        if (!el) continue;
+        const sizePx = Math.round(p.r * 2);
+        el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        el.style.width = `${sizePx}px`;
+        el.style.height = `${sizePx}px`;
+        el.style.opacity = p.interactive && !blocked ? '1' : '0';
+        el.style.pointerEvents = p.interactive && !blocked ? 'auto' : 'none';
+      }
+    },
+    []
+  );
+
+  const handlePortalClick = (id) => {
+    if (portalOpenRef.current) return;
+    if (paused) setPaused(false);
+    onBubbleBurstSound?.();
+    portalRequestRef.current = id;
+  };
 
   useEffect(() => {
     setWebglOk(detectWebGL());
@@ -1653,20 +1754,68 @@ export function OceanScene({ theme }) {
       mouseRef.current.y = -(e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
     };
 
+    // Ambient bubble tap/click detection on open ocean water (never steals UI clicks)
+    const onPointerDown = (e) => {
+      if (portalOpenRef.current) return;
+      const target = e.target;
+      if (
+        target &&
+        target.closest &&
+        target.closest(
+          'a, button, input, textarea, select, label, [role="dialog"], [role="button"], .spotlight-card, nav, header, footer'
+        )
+      ) {
+        return;
+      }
+
+      const hits = ambientBubbleScreenRef.current || [];
+      let nearest = null;
+      let minDist = 42;
+      for (let i = 0; i < hits.length; i++) {
+        const h = hits[i];
+        const d = Math.hypot(e.clientX - h.x, e.clientY - h.y);
+        if (d < Math.max(minDist, h.r)) {
+          minDist = d;
+          nearest = h;
+        }
+      }
+
+      if (nearest) {
+        ambientBubbleScreenRef.popIndex?.(nearest.idx);
+        const portalCfg = BUBBLE_PORTALS[ambientCycleRef.current % BUBBLE_PORTALS.length];
+        ambientCycleRef.current += 1;
+        ambientBurstRef.current.push({
+          clientX: nearest.x,
+          clientY: nearest.y,
+          color: portalCfg.tint,
+        });
+        onBubbleBurstSound?.();
+        window.setTimeout(() => {
+          onBubblePop?.({
+            id: portalCfg.id,
+            clientX: nearest.x,
+            clientY: nearest.y,
+          });
+        }, 160);
+      }
+    };
+
     const onVisibility = () => setTabHidden(document.hidden);
 
     onScroll();
     window.addEventListener('resize', checkMobile, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('resize', checkMobile);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [onBubblePop, onBubbleBurstSound]);
 
   if (!webglOk) {
     return <StaticOceanFallback isDark={isDark} />;
@@ -1701,9 +1850,58 @@ export function OceanScene({ theme }) {
               mouseRef={mouseRef}
               isDark={isDark}
               isMobile={isMobile}
+              hoveredIdRef={hoveredIdRef}
+              portalRequestRef={portalRequestRef}
+              ambientBurstRef={ambientBurstRef}
+              ambientBubbleScreenRef={ambientBubbleScreenRef}
+              onTrackUpdate={handleTrackUpdate}
+              onBubbleBurstComplete={onBubblePop}
             />
           </Canvas>
           <div aria-hidden="true" className="ocean-vignette pointer-events-none absolute inset-0" />
+        </div>
+
+        {/* Pixel-synced accessible hit targets for the 6 Interactive 3D Portal Bubbles */}
+        <div
+          className="pointer-events-none fixed inset-0 z-[32] overflow-hidden"
+          aria-label="Interactive ocean bubble portals"
+        >
+          {BUBBLE_PORTALS.map((portal) => (
+            <button
+              key={portal.id}
+              ref={(el) => {
+                hitButtonRefs.current[portal.id] = el;
+              }}
+              type="button"
+              onClick={() => handlePortalClick(portal.id)}
+              onPointerEnter={() => {
+                hoveredIdRef.current = portal.id;
+              }}
+              onPointerLeave={() => {
+                if (hoveredIdRef.current === portal.id) hoveredIdRef.current = null;
+              }}
+              onFocus={() => {
+                hoveredIdRef.current = portal.id;
+              }}
+              onBlur={() => {
+                if (hoveredIdRef.current === portal.id) hoveredIdRef.current = null;
+              }}
+              aria-label={`Pop bubble to explore ${portal.label}`}
+              style={{
+                position: 'fixed',
+                left: 0,
+                top: 0,
+                opacity: 0,
+                pointerEvents: 'none',
+                touchAction: 'manipulation',
+              }}
+              className="group flex items-end justify-center rounded-full bg-transparent transition-opacity duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#37D6D0]/75 cursor-pointer"
+            >
+              <span className="translate-y-3 sm:translate-y-3.5 whitespace-nowrap rounded-full border border-[#A5F3E5]/32 bg-[#041826]/68 backdrop-blur-md px-2 py-0.5 font-mono text-[8px] sm:text-[9px] uppercase tracking-[0.12em] text-[#A5F3E5] opacity-75 shadow-[0_4px_14px_rgba(2,12,22,0.5)] transition-all duration-300 group-hover:scale-105 group-hover:border-[#37D6D0]/75 group-hover:bg-[#062438]/92 group-hover:text-white group-hover:opacity-100 group-hover:shadow-[0_0_18px_rgba(55,214,208,0.45)]">
+                {isMobile ? portal.shortLabel : portal.label}
+              </span>
+            </button>
+          ))}
         </div>
       </WebGLErrorBoundary>
 
