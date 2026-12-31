@@ -1,5 +1,6 @@
 import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { Pause, Play, Waves } from 'lucide-react';
 import {
@@ -7,7 +8,6 @@ import {
   createBrushedMetalTextures,
   createContactShadowTexture,
   createRockBumpTexture,
-  createUnderwaterEnvMap,
 } from '../utils/oceanTextures';
 
 /* ErrorBoundary protects page if WebGL fails or context is lost */
@@ -580,15 +580,20 @@ function VolumetricRays({ isDark }) {
 }
 
 /* ========================================================
-   4. Detailed PBR Deep-Sea Research Submarine (Luxury Hero Centerpiece)
+   4. Detailed PBR Deep-Sea Research Submarine (Interactive Hero Centerpiece)
    ======================================================== */
-function ResearchSubmarine({ scrollRef, isDark, isMobile }) {
+function ResearchSubmarine({ scrollRef, mouseRef, isDark, isMobile }) {
   const rootRef = useRef();
   const propLeftRef = useRef();
   const propRightRef = useRef();
+  const sonarRingRef = useRef();
   const bubbleTrailRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const metalMaps = useMemo(() => createBrushedMetalTextures(), []);
+  const initPos = useMemo(
+    () => (isMobile ? [0.0, -2.05, -3.4] : [2.35, 0.05, -0.65]),
+    [isMobile]
+  );
 
   // Sculpted streamlined teardrop submarine pressure hull via LatheGeometry
   const hullGeo = useMemo(() => {
@@ -651,32 +656,59 @@ function ResearchSubmarine({ scrollRef, isDark, isMobile }) {
     return () => {
       hullGeo.dispose();
       beamMat.dispose();
-      metalMaps.bumpMap.dispose();
+      metalMaps.bumpMap?.dispose();
+      metalMaps.roughnessMap?.dispose();
     };
   }, [hullGeo, beamMat, metalMaps]);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
     const s = scrollRef.current;
+    const mx = mouseRef.current.x;
+    const my = mouseRef.current.y;
     const dt = Math.min(delta, 0.05);
+    const ease = 1 - Math.exp(-3.6 * dt);
 
-    beamMat.uniforms.uAlpha.value = isDark ? 0.13 : 0.05;
+    beamMat.uniforms.uAlpha.value = isDark ? 0.095 : 0.04;
 
     if (rootRef.current) {
-      // Cinema framing: cruise calmly through the open lower-center underwater lane,
-      // keeping both the Hero headline ("AISWARIYA Pradhan") and portrait pod 100% legible.
-      const baseX = isMobile ? -0.05 : -1.15;
-      const baseY = isMobile ? -2.35 : -2.05;
-      const baseZ = isMobile ? -4.2 : -3.4;
-      const baseScale = isMobile ? 0.54 : 0.84;
-      rootRef.current.position.x = baseX + s * (isMobile ? 0.6 : 2.35) + Math.sin(t * 0.24) * 0.14;
-      rootRef.current.position.y = baseY + s * 1.4 + Math.sin(t * 0.4) * 0.12;
-      rootRef.current.position.z = baseZ - s * 4.4;
-      rootRef.current.rotation.y = 0.96 + Math.sin(t * 0.22) * 0.045 + s * 0.28;
-      rootRef.current.rotation.x = 0.04 + s * 0.1 + Math.cos(t * 0.34) * 0.018;
-      rootRef.current.rotation.z = Math.sin(t * 0.26) * 0.018;
-      const sc = Math.max(0.38, baseScale - s * 0.2);
+      // Open right-half Hero showcase on desktop (portrait pod removed);
+      // cleanly beneath copy on mobile. Smoothly steers & banks with cursor.
+      const baseX = isMobile ? 0.0 : 2.35;
+      const baseY = isMobile ? -2.05 : 0.05;
+      const baseZ = isMobile ? -3.4 : -0.65;
+      const baseScale = isMobile ? 0.58 : 1.04;
+
+      const targetX =
+        baseX + s * (isMobile ? 0.5 : -2.1) + mx * (isMobile ? 0.25 : 0.72) + Math.sin(t * 0.28) * 0.12;
+      const targetY =
+        baseY + s * 1.15 + my * (isMobile ? 0.18 : 0.48) + Math.cos(t * 0.38) * 0.1;
+      const targetZ = baseZ - s * 4.35 + my * 0.24;
+
+      const vx = targetX - rootRef.current.position.x;
+      rootRef.current.position.x += vx * ease;
+      rootRef.current.position.y += (targetY - rootRef.current.position.y) * ease;
+      rootRef.current.position.z += (targetZ - rootRef.current.position.z) * ease;
+
+      const targetYaw = -0.68 + mx * 0.32 + s * 0.35 + Math.sin(t * 0.22) * 0.04;
+      const targetPitch = -my * 0.16 + s * 0.08 + Math.cos(t * 0.32) * 0.016;
+      const targetRoll = THREE.MathUtils.clamp(-vx * 0.16, -0.18, 0.18) + Math.sin(t * 0.26) * 0.015;
+
+      rootRef.current.rotation.y += (targetYaw - rootRef.current.rotation.y) * ease;
+      rootRef.current.rotation.x += (targetPitch - rootRef.current.rotation.x) * ease;
+      rootRef.current.rotation.z += (targetRoll - rootRef.current.rotation.z) * ease;
+
+      const sc = Math.max(0.42, baseScale - s * 0.24);
       rootRef.current.scale.setScalar(sc);
+    }
+
+    // Periodic animated 3D sonar pulse ring radiating from mast beacon
+    if (sonarRingRef.current) {
+      const cycle = (t * 0.28) % 1;
+      const radius = 0.18 + cycle * 3.4;
+      sonarRingRef.current.scale.setScalar(radius);
+      const fade = Math.pow(1 - cycle, 1.8) * (isDark ? 0.58 : 0.36);
+      sonarRingRef.current.material.opacity = fade;
     }
 
     if (propLeftRef.current) propLeftRef.current.rotation.z += dt * 7.2;
@@ -703,7 +735,7 @@ function ResearchSubmarine({ scrollRef, isDark, isMobile }) {
   const accentColor = '#37D6D0';
 
   return (
-    <group ref={rootRef} position={[2.55, 0.05, -1.6]} rotation={[0.05, -0.82, 0]}>
+    <group ref={rootRef} position={initPos} rotation={[0.04, -0.68, 0]}>
       {/* Main Streamlined Pressure Hull (PBR Brushed Titanium) */}
       <mesh geometry={hullGeo}>
         <meshStandardMaterial
@@ -792,6 +824,17 @@ function ResearchSubmarine({ scrollRef, isDark, isMobile }) {
       <mesh position={[0, 1.72, 0.28]}>
         <sphereGeometry args={[0.036, 12, 12]} />
         <meshBasicMaterial color={accentColor} />
+      </mesh>
+      {/* Animated 3D Sonar Pulse Ring radiating from mast beacon */}
+      <mesh ref={sonarRingRef} position={[0, 1.72, 0.28]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1, 0.012, 8, 64]} />
+        <meshBasicMaterial
+          color={accentColor}
+          transparent
+          opacity={0.45}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
       </mesh>
       {/* Sail hydroplane dive fins */}
       <mesh position={[0.34, 0.96, 0.22]} rotation={[0.05, 0, -0.05]} scale={[0.55, 0.05, 0.26]}>
@@ -1394,21 +1437,44 @@ function OpticalBokeh({ count = 18, isDark }) {
   );
 }
 
-/* Procedural HDR Environment Map Controller (PMREMGenerator -> scene.environment) */
+/* HDR Environment via Drei Lightformers (Studio Underwater Reflections) */
 function UnderwaterEnvironment({ isDark }) {
-  const { gl, scene } = useThree();
-
-  useEffect(() => {
-    const envRT = createUnderwaterEnvMap(gl, isDark);
-    const prevEnv = scene.environment;
-    scene.environment = envRT.texture;
-    return () => {
-      if (scene.environment === envRT.texture) scene.environment = prevEnv;
-      envRT.dispose();
-    };
-  }, [gl, scene, isDark]);
-
-  return null;
+  return (
+    <Environment resolution={128} frames={1} environmentIntensity={isDark ? 0.95 : 1.15}>
+      <Lightformer
+        form="ring"
+        intensity={isDark ? 2.4 : 2.8}
+        position={[0, 10, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={16}
+        color={isDark ? '#8EE3EB' : '#F4FBFE'}
+      />
+      <Lightformer
+        form="rect"
+        intensity={isDark ? 1.5 : 1.8}
+        position={[8, 4, 6]}
+        rotation={[0, -Math.PI / 3, 0]}
+        scale={[10, 6, 1]}
+        color={isDark ? '#37D6D0' : '#DCEFF8'}
+      />
+      <Lightformer
+        form="rect"
+        intensity={isDark ? 0.95 : 1.2}
+        position={[-9, 3, 2]}
+        rotation={[0, Math.PI / 2.6, 0]}
+        scale={[12, 5, 1]}
+        color={isDark ? '#1A7A9C' : '#BCE3F2'}
+      />
+      <Lightformer
+        form="circle"
+        intensity={isDark ? 0.55 : 0.75}
+        position={[0, -8, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        scale={18}
+        color={isDark ? '#082E42' : '#85BACF'}
+      />
+    </Environment>
+  );
 }
 
 /* ========================================================
@@ -1506,7 +1572,12 @@ function UnderwaterWorld({ scrollRef, mouseRef, isDark, isMobile }) {
       <DistantReef isDark={isDark} />
       <KelpForest key={`kelp-${isMobile ? 12 : 26}`} count={isMobile ? 12 : 26} isDark={isDark} />
       <VolumetricRays isDark={isDark} />
-      <ResearchSubmarine scrollRef={scrollRef} isDark={isDark} isMobile={isMobile} />
+      <ResearchSubmarine
+        scrollRef={scrollRef}
+        mouseRef={mouseRef}
+        isDark={isDark}
+        isMobile={isMobile}
+      />
       {!isMobile && <GlidingManta isDark={isDark} />}
       <OpticalBokeh key={`bokeh-${isMobile ? 8 : 18}`} count={isMobile ? 8 : 18} isDark={isDark} />
 
@@ -1641,10 +1712,10 @@ export function OceanScene({ theme }) {
         onClick={() => setPaused((p) => !p)}
         aria-label={paused ? 'Resume ocean 3D animation' : 'Pause ocean 3D animation'}
         title={paused ? 'Resume Ocean 3D' : 'Pause Ocean 3D'}
-        className="hidden lg:inline-flex fixed bottom-5 left-5 z-[64] items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass-strong)] backdrop-blur-xl px-3.5 py-2 text-[11px] font-mono font-medium text-[var(--accent-ink)] opacity-85 hover:opacity-100 shadow-[var(--shadow-elevated)] hover:border-[var(--accent)] transition-all"
+        className="hidden lg:inline-flex fixed bottom-4 left-4 z-[64] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass-strong)] backdrop-blur-xl px-2.5 2xl:px-3.5 py-2 text-[11px] font-mono font-medium text-[var(--accent-ink)] opacity-85 hover:opacity-100 shadow-[var(--shadow-elevated)] hover:border-[var(--accent)] transition-all"
       >
         <Waves className="h-3.5 w-3.5" />
-        <span>{paused ? 'Ocean Paused' : 'Ocean Live'}</span>
+        <span className="hidden 2xl:inline">{paused ? 'Ocean Paused' : 'Ocean Live'}</span>
         {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
       </button>
     </>

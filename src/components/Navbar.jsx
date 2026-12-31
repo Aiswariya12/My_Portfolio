@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, Volume2, VolumeX, X } from 'lucide-react';
 import { profile } from '../data/portfolioData';
 import { ThemeToggle } from './ThemeToggle';
 import { EASE_EDITORIAL } from './MotionPrimitives';
@@ -15,7 +15,7 @@ const navLinks = [
   { id: 'contact', label: 'Contact' },
 ];
 
-export function Navbar({ theme, onToggleTheme }) {
+export function Navbar({ theme, onToggleTheme, soundEnabled, onToggleSound, onSonarPing }) {
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState('home');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -68,7 +68,7 @@ export function Navbar({ theme, onToggleTheme }) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
         aria-label="Primary navigation"
-        className={`pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full border px-3 sm:px-4 py-2 transition-all duration-300 ${
+        className={`pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 rounded-full border px-3 sm:px-4 py-2 transition-all duration-300 ${
           scrolled
             ? 'border-[var(--border-strong)] bg-[var(--bg-glass-strong)] backdrop-blur-xl shadow-[var(--shadow-soft)]'
             : 'border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-md'
@@ -77,7 +77,8 @@ export function Navbar({ theme, onToggleTheme }) {
         {/* Brand: AP | Ocean Explorer */}
         <a
           href="#home"
-          className="group flex items-center gap-2.5 pl-1 pr-2 whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          onClick={() => onSonarPing?.()}
+          className="group flex items-center gap-2 pl-1 pr-2 whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#087EAB] to-[#37D6D0] text-[#061B2C] font-serif italic text-sm font-bold shadow-[0_0_16px_rgba(55,214,208,0.35)] transition-transform duration-300 group-hover:scale-105">
             {profile.initials}
@@ -88,7 +89,7 @@ export function Navbar({ theme, onToggleTheme }) {
           </span>
         </a>
 
-        {/* Desktop Links (lg+ so tablets never crowd) */}
+        {/* Desktop Links */}
         <ul className="hidden lg:flex items-center gap-0.5 rounded-full bg-[var(--bg-subtle)]/70 p-1 border border-[var(--border)]">
           {navLinks.map((link) => {
             const isActive = activeId === link.id;
@@ -96,6 +97,7 @@ export function Navbar({ theme, onToggleTheme }) {
               <li key={link.id}>
                 <a
                   href={`#${link.id}`}
+                  onClick={() => onSonarPing?.()}
                   className={`relative inline-flex items-center whitespace-nowrap rounded-full px-2.5 xl:px-3.5 py-1.5 text-[12px] xl:text-[12.5px] font-medium transition-colors ${
                     isActive
                       ? 'text-[var(--ink)]'
@@ -116,9 +118,25 @@ export function Navbar({ theme, onToggleTheme }) {
           })}
         </ul>
 
-        {/* Ocean Lighting Toggle & Mobile Menu Button */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Controls: Ambient Sound On/Off + Theme + Mobile Drawer */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-label={soundEnabled ? 'Turn ocean sound off' : 'Turn ocean sound on'}
+            aria-pressed={soundEnabled}
+            title={soundEnabled ? 'Ocean Sound: ON' : 'Ocean Sound: OFF'}
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              soundEnabled
+                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)]'
+            }`}
+          >
+            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
+
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -131,7 +149,7 @@ export function Navbar({ theme, onToggleTheme }) {
         </div>
       </motion.nav>
 
-      {/* Responsive Mobile & Tablet Drawer */}
+      {/* Mobile & Tablet Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -148,7 +166,10 @@ export function Navbar({ theme, onToggleTheme }) {
                   <li key={link.id}>
                     <a
                       href={`#${link.id}`}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={() => {
+                        setMobileOpen(false);
+                        onSonarPing?.();
+                      }}
                       className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
                         isActive
                           ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] border border-[var(--accent-border)]'

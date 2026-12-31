@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { MotionConfig } from 'framer-motion';
+import Lenis from 'lenis';
 import { Navbar } from './components/Navbar';
 import { CursorAura, ScrollProgress, ScrollToTopRing } from './components/MotionPrimitives';
 import { OceanScene } from './components/OceanScene';
@@ -17,6 +18,7 @@ import { Footer } from './components/Footer';
 import { ProjectModal } from './components/ProjectModal';
 import { ResumeModal } from './components/ResumeModal';
 import { Toast } from './components/Toast';
+import { oceanAudio } from './utils/oceanAudio';
 
 function getInitialTheme() {
   if (typeof document === 'undefined') return 'dark';
@@ -25,11 +27,13 @@ function getInitialTheme() {
 
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [highlightedSkill, setHighlightedSkill] = useState(null);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
+  const lenisRef = useRef(null);
 
   const showToast = useCallback((message, variant = 'success') => {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
@@ -37,10 +41,59 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2800);
   }, []);
 
+  // Fluid Lenis inertial smooth scrolling (honors prefers-reduced-motion)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const lenis = new Lenis({
+      lerp: 0.085,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      autoRaf: false,
+    });
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = window.requestAnimationFrame(raf);
+    };
+    rafId = window.requestAnimationFrame(raf);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Pause smooth scrolling while full-screen modal is open
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (selectedProject || resumeOpen) lenis.stop();
+    else lenis.start();
+  }, [selectedProject, resumeOpen]);
+
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
+  }, []);
+
+  const handleToggleSound = useCallback(async () => {
+    const active = await oceanAudio.toggle(!soundEnabled);
+    setSoundEnabled(active);
+    showToast(active ? 'Ocean ambience enabled' : 'Ocean sound muted', 'info');
+  }, [soundEnabled, showToast]);
+
+  const handleSonarPing = useCallback(() => {
+    oceanAudio.playSonarPing();
+  }, []);
+
+  const handleBottleLaunch = useCallback(() => {
+    oceanAudio.playBubblePop();
   }, []);
 
   const applyTheme = (nextTheme) => {
@@ -108,13 +161,22 @@ export default function App() {
 
         <ScrollProgress />
         <CursorAura />
-        <DepthGauge />
+        <DepthGauge onSonarPing={handleSonarPing} />
         <ScrollToTopRing />
 
-        <Navbar theme={theme} onToggleTheme={handleToggleTheme} />
+        <Navbar
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
+          onSonarPing={handleSonarPing}
+        />
 
         <main className="relative z-10">
-          <Hero onOpenResume={() => setResumeOpen(true)} />
+          <Hero
+            onOpenResume={() => setResumeOpen(true)}
+            onSonarPing={handleSonarPing}
+          />
           <TechMarquee />
           <AboutSection />
           <SkillsSection
@@ -128,7 +190,10 @@ export default function App() {
           />
           <ExperienceSection />
           <CredentialsSection />
-          <ContactSection onNotify={showToast} />
+          <ContactSection
+            onNotify={showToast}
+            onBottleLaunch={handleBottleLaunch}
+          />
         </main>
 
         <Footer />

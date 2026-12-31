@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Briefcase,
   Calendar,
@@ -21,6 +22,8 @@ const details = [
 ];
 
 export function AboutSection() {
+  const [imgFailed, setImgFailed] = useState(false);
+
   return (
     <section
       id="about"
@@ -35,14 +38,39 @@ export function AboutSection() {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Glassmorphism Profile Dossier */}
+          {/* Glassmorphism Profile Dossier (now houses Aiswariya's authentic portrait cleanly) */}
           <Reveal className="lg:col-span-7">
-            <Scroll3DObject depth={22} tiltY={5} tiltX={3.5} className="h-full">
+            <Scroll3DObject depth={20} tiltY={4} tiltX={3} className="h-full">
               <SpotlightCard className="h-full p-5 sm:p-8 flex flex-col justify-between">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent-ink)] mb-3">
-                    Explorer Profile
-                  </p>
+                  <div className="flex items-center gap-4 pb-5 mb-5 border-b border-[var(--border)]">
+                    <div className="relative h-16 w-16 shrink-0 rounded-2xl p-[2px] bg-gradient-to-br from-[#37D6D0] via-[#A5F3E5] to-[#087EAB] shadow-[0_0_24px_rgba(55,214,208,0.22)]">
+                      {!imgFailed && profile.avatarUrl ? (
+                        <img
+                          src={profile.avatarUrl}
+                          alt={profile.name}
+                          onError={() => setImgFailed(true)}
+                          className="h-full w-full rounded-[14px] object-cover bg-[#061B2C]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-[#061B2C] font-serif italic text-xl text-[#A5F3E5]">
+                          {profile.initials}
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+                        Explorer Profile
+                      </p>
+                      <h3 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">
+                        {profile.name}
+                      </h3>
+                      <p className="text-xs sm:text-[13px] text-[var(--ink-secondary)] truncate">
+                        {profile.role} · {profile.location}
+                      </p>
+                    </div>
+                  </div>
+
                   <p className="text-[15px] sm:text-base leading-[1.74] text-[var(--ink-secondary)]">
                     {profile.summary}
                   </p>
@@ -76,7 +104,7 @@ export function AboutSection() {
           </Reveal>
 
           {/* Interactive 3D Ocean Compass */}
-          <Reveal delay={0.12} className="lg:col-span-5">
+          <Reveal delay={0.1} className="lg:col-span-5">
             <Scroll3DObject depth={22} tiltY={-4} tiltX={3} className="h-full">
               <OceanCompass />
             </Scroll3DObject>

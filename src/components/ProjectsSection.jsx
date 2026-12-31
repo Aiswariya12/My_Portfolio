@@ -35,7 +35,7 @@ function ResearchMonitor({ project, onOpen }) {
   const domain = getDomain(project.liveUrl);
 
   return (
-    <TiltFrame maxTilt={2.6} className="w-full">
+    <TiltFrame maxTilt={4.2} className="w-full">
       <button
         type="button"
         onClick={onOpen}
