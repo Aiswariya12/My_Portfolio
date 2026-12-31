@@ -18,7 +18,7 @@ export const profile = {
   firstName: 'Aiswariya',
   lastName: 'Pradhan',
   initials: 'AP',
-  brandTag: 'Ocean Explorer',
+  brandTag: 'Aiswariya Pradhan',
   role: 'Java Full Stack Developer',
   heroEyebrow: "Hello, I'm",
   motto: 'Exploring Ideas. Building Intelligent Digital Experiences.',

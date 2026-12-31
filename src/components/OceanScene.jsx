@@ -2,7 +2,6 @@ import { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
-import { Pause, Play, Waves } from 'lucide-react';
 import {
   createBokehTexture,
   createBrushedMetalTextures,
@@ -1904,18 +1903,6 @@ export function OceanScene({ theme, onBubblePop, onBubbleBurstSound, portalOpen 
           ))}
         </div>
       </WebGLErrorBoundary>
-
-      <button
-        type="button"
-        onClick={() => setPaused((p) => !p)}
-        aria-label={paused ? 'Resume ocean 3D animation' : 'Pause ocean 3D animation'}
-        title={paused ? 'Resume Ocean 3D' : 'Pause Ocean 3D'}
-        className="hidden lg:inline-flex fixed bottom-4 left-4 z-[64] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass-strong)] backdrop-blur-xl px-2.5 2xl:px-3.5 py-2 text-[11px] font-mono font-medium text-[var(--accent-ink)] opacity-85 hover:opacity-100 shadow-[var(--shadow-elevated)] hover:border-[var(--accent)] transition-all"
-      >
-        <Waves className="h-3.5 w-3.5" />
-        <span className="hidden 2xl:inline">{paused ? 'Ocean Paused' : 'Ocean Live'}</span>
-        {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
-      </button>
     </>
   );
 }

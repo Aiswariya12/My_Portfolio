@@ -80,19 +80,18 @@ export function Navbar({ theme, onToggleTheme, soundEnabled, onToggleSound, onSo
             : 'border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-md'
         }`}
       >
-        {/* Brand: AP | Ocean Explorer */}
+        {/* Brand: AP Aiswariya Pradhan */}
         <div className="lg:flex-1 flex items-center min-w-0">
           <a
             href="#home"
             onClick={() => onSonarPing?.()}
-            className="group flex items-center gap-2 pl-1 pr-2 whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="group flex items-center gap-2 pl-0.5 pr-1 sm:pr-2 whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#087EAB] to-[#37D6D0] text-[#061B2C] font-serif italic text-sm font-bold shadow-[0_0_16px_rgba(55,214,208,0.35)] transition-transform duration-300 group-hover:scale-105">
               {profile.initials}
             </span>
-            <span className="text-sm font-bold tracking-tight text-[var(--ink)]">
-              <span className="text-[var(--accent-ink)] mr-1.5 opacity-60 hidden sm:inline">|</span>
-              <span>{profile.brandTag}</span>
+            <span className="text-[12.5px] sm:text-sm font-bold tracking-tight text-[var(--ink)] truncate">
+              {profile.brandTag}
             </span>
           </a>
         </div>

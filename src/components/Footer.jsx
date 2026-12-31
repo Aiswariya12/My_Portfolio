@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="section-divider relative z-10 bg-[var(--bg-glass)] backdrop-blur-lg py-9 sm:py-11">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3 text-sm text-[var(--ink-secondary)]">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#087EAB] to-[#37D6D0] font-serif italic text-xs font-bold text-[#061B2C]">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#087EAB] to-[#37D6D0] font-serif italic text-xs font-bold text-[#061B2C]">
             {profile.initials}
           </span>
           <span>
@@ -16,16 +16,16 @@ export function Footer() {
             <strong className="font-semibold text-[var(--ink)]">{profile.name}</strong>
             <span className="hidden sm:inline text-[var(--ink-muted)]">
               {' '}
-              · Ocean Explorer Portfolio
+              · {profile.role}
             </span>
           </span>
         </div>
 
         <a
           href="#home"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
         >
-          <span>Return to Surface</span>
+          <span>Back to Top</span>
           <ArrowUp className="h-3.5 w-3.5" />
         </a>
       </div>
