@@ -26,27 +26,27 @@ function ProjectShowcaseCard({ project, idx, onOpen }) {
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 26 }}
+      initial={{ opacity: 0, y: 22 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.48, delay: idx * 0.06, ease: EASE_EDITORIAL }}
+      transition={{ duration: 0.45, delay: idx * 0.05, ease: EASE_EDITORIAL }}
       className="h-full"
     >
       <Scroll3DObject
-        depth={idx === 1 ? 26 : 16}
-        tiltY={idx === 0 ? 3.5 : idx === 2 ? -3.5 : 0}
-        tiltX={3}
+        depth={idx === 1 ? 22 : 14}
+        tiltY={idx === 0 ? 3 : idx === 2 ? -3 : 0}
+        tiltX={2.5}
         className="h-full"
       >
-        <TiltFrame maxTilt={4.2} className="h-full">
-          <SpotlightCard className="group/card h-full rounded-[24px] overflow-hidden border-[var(--border-strong)]/80 hover:border-[#37D6D0]/55 transition-all duration-300">
+        <TiltFrame maxTilt={4} className="h-full">
+          <SpotlightCard className="group/card h-full rounded-[22px] overflow-hidden border-[var(--border-strong)]/80 hover:border-[var(--accent)] transition-all duration-300">
             <div className="flex h-full flex-col">
-              {/* Edge-to-Edge Live Screenshot Preview */}
+              {/* Compact Edge-to-Edge Live Screenshot Preview */}
               <button
                 type="button"
                 onClick={onOpen}
                 aria-label={`Inspect ${project.name} case study`}
-                className="relative block w-full aspect-[16/10] shrink-0 overflow-hidden bg-[#041422] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="relative block w-full h-36 sm:h-40 shrink-0 overflow-hidden bg-[#041422] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 {!imgError && project.screenshot ? (
                   <img
@@ -60,86 +60,83 @@ function ProjectShowcaseCard({ project, idx, onOpen }) {
                   <ProjectCardArt project={project} />
                 )}
 
-                {/* Soft optical bottom scrim melting preview into glass card body */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#051828]/82 via-[#051828]/14 to-[#051828]/24 transition-opacity duration-300 group-hover/card:opacity-80"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#051828]/78 via-[#051828]/12 to-[#051828]/22 transition-opacity duration-300 group-hover/card:opacity-75"
                 />
 
-                {/* Floating Index & Database Pills */}
-                <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-full border border-white/20 bg-[#041422]/75 backdrop-blur-md px-2.5 py-0.5 font-serif italic text-sm leading-none text-[#A5F3E5]">
+                <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center rounded-full border border-white/25 bg-[#041422]/75 backdrop-blur-md px-2 py-0.5 font-serif italic text-xs leading-none text-[#A5F3E5]">
                     {project.index}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#37D6D0]/35 bg-[#041422]/75 backdrop-blur-md px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#A5F3E5]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#37D6D0]/35 bg-[#041422]/75 backdrop-blur-md px-2 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-wider text-[#A5F3E5]">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#37D6D0]" />
                     {project.database}
                   </span>
                 </div>
 
-                {/* Hover Inspect Pill */}
-                <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#041422]/80 backdrop-blur-md px-3 py-1 font-mono text-[10px] font-medium text-[#F8FCFF] opacity-0 translate-y-1.5 transition-all duration-300 group-hover/card:opacity-100 group-hover/card:translate-y-0">
-                  <Maximize2 className="h-3 w-3" />
+                <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-white/25 bg-[#041422]/82 backdrop-blur-md px-2.5 py-0.5 font-mono text-[9.5px] font-medium text-[#F8FCFF] opacity-0 translate-y-1 transition-all duration-300 group-hover/card:opacity-100 group-hover/card:translate-y-0">
+                  <Maximize2 className="h-2.5 w-2.5" />
                   <span>Inspect</span>
                 </span>
               </button>
 
-              {/* Clean Equal-Height Editorial Body */}
-              <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+              {/* Compact Equal-Height Editorial Body */}
+              <div className="flex flex-1 flex-col p-4 sm:p-5">
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[var(--accent-ink)]">
                   {project.category}
                 </p>
 
-                <h3 className="mt-1.5 text-xl sm:text-[1.35rem] font-bold tracking-[-0.025em] text-[var(--ink)] leading-tight">
+                <h3 className="mt-1 text-lg sm:text-[1.2rem] font-bold tracking-[-0.025em] text-[var(--ink)] leading-tight">
                   {project.name}
                 </h3>
-                <p className="mt-0.5 text-[13px] font-medium text-[var(--ink-muted)]">
+                <p className="mt-0.5 text-xs font-medium text-[var(--ink-muted)] truncate">
                   {project.subtitle}
                 </p>
 
-                <p className="mt-3.5 text-[13.5px] leading-[1.65] text-[var(--ink-secondary)]">
+                <p className="mt-2.5 text-[12.5px] sm:text-[13px] leading-[1.58] text-[var(--ink-secondary)] line-clamp-2">
                   {project.summary}
                 </p>
 
-                {/* Top 3 Core Highlights */}
-                <ul className="mt-4 space-y-1.5">
-                  {project.features.slice(0, 3).map((feat) => (
+                {/* Top 2 Core Highlights */}
+                <ul className="mt-3 space-y-1">
+                  {project.features.slice(0, 2).map((feat) => (
                     <li
                       key={feat}
-                      className="flex items-start gap-2 text-[12.5px] leading-snug text-[var(--ink-secondary)]"
+                      className="flex items-start gap-1.5 text-[12px] leading-snug text-[var(--ink-secondary)]"
                     >
                       <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                      <span>{feat}</span>
+                      <span className="truncate">{feat}</span>
                     </li>
                   ))}
                 </ul>
 
                 {/* Compact Tech Stack Chips */}
-                <div className="mt-4 mb-5 flex flex-wrap gap-1.5">
-                  {project.techStack.slice(0, 5).map((tech) => (
+                <div className="mt-3 mb-3.5 flex flex-wrap gap-1">
+                  {project.techStack.slice(0, 4).map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)]/75 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[var(--ink-secondary)]"
+                      className="rounded-full border border-[var(--border)] bg-[var(--bg-subtle)]/80 px-2 py-0.5 font-mono text-[9.5px] font-medium text-[var(--ink-secondary)]"
                     >
                       {tech}
                     </span>
                   ))}
-                  {project.techStack.length > 5 && (
-                    <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-ink)]">
-                      +{project.techStack.length - 5}
+                  {project.techStack.length > 4 && (
+                    <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[9.5px] font-medium text-[var(--accent-ink)]">
+                      +{project.techStack.length - 4}
                     </span>
                   )}
                 </div>
 
                 {/* Dead-Level Bottom Action Bar */}
-                <div className="mt-auto pt-4 flex items-center justify-between gap-2 border-t border-[var(--border)]">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="mt-auto pt-3 flex items-center justify-between gap-2 border-t border-[var(--border)]">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     {project.liveUrl && (
                       <a
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-shimmer inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-3.5 py-1.5 text-xs font-bold text-[#061B2C] shadow-[var(--shadow-glow)] hover:brightness-105 transition-all whitespace-nowrap"
+                        className="btn-shimmer inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-3 py-1 text-[11.5px] font-bold text-[#061B2C] shadow-[var(--shadow-glow)] hover:brightness-105 transition-all whitespace-nowrap"
                       >
                         <span>Live Demo</span>
                         <ExternalLink className="h-3 w-3" />
@@ -151,7 +148,7 @@ function ProjectShowcaseCard({ project, idx, onOpen }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${project.name} GitHub repository`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)]/75 text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)]/80 text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
                       >
                         <Github className="h-3.5 w-3.5" />
                       </a>
@@ -161,7 +158,7 @@ function ProjectShowcaseCard({ project, idx, onOpen }) {
                   <button
                     type="button"
                     onClick={onOpen}
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] hover:opacity-80 transition-opacity whitespace-nowrap"
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11.5px] font-semibold text-[var(--accent-ink)] hover:opacity-80 transition-opacity whitespace-nowrap"
                   >
                     <span>Details</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -188,16 +185,16 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
   return (
     <section
       id="projects"
-      className="section-divider relative py-20 sm:py-28"
+      className="section-divider relative py-14 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 md:mb-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 md:mb-10">
           <div className="max-w-2xl [&>div]:mb-0">
             <SectionHeader
               eyebrow="Selected Projects · 1600m"
               title="Discover My Digital"
               italicWord="Creations"
-              description="Production full-stack platforms built with Spring Boot 3, Spring Security, JWT authentication, Hibernate ORM, relational databases, and React.js."
+              description="Production full-stack platforms built with Spring Boot 3, Spring Security, JWT, Hibernate ORM, and React.js."
             />
           </div>
 
@@ -212,7 +209,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
                     onClick={() => setActiveFilter(filter)}
                     className={`relative whitespace-nowrap rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       isActive
-                        ? 'text-[#061B2C]'
+                        ? 'text-white dark:text-[#061B2C]'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
                     }`}
                   >
@@ -237,7 +234,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              className="mb-8 inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-1.5 text-xs font-medium text-[var(--accent-ink)]"
+              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-1.5 text-xs font-medium text-[var(--accent-ink)]"
             >
               <Layers className="h-3.5 w-3.5" />
               <span>Showing projects using “{highlightedSkill}”</span>
@@ -252,12 +249,12 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
           )}
         </AnimatePresence>
 
-        {/* Sleek Equal-Height 3-Column Glass Showcase Grid */}
+        {/* Sleek Compact 3-Column Equal-Height Grid */}
         <motion.div
           layout
-          className={`grid grid-cols-1 gap-6 items-stretch ${
+          className={`grid grid-cols-1 gap-5 items-stretch ${
             visibleProjects.length === 1
-              ? 'max-w-lg mx-auto'
+              ? 'max-w-md mx-auto'
               : visibleProjects.length === 2
               ? 'md:grid-cols-2 max-w-4xl mx-auto'
               : 'md:grid-cols-2 lg:grid-cols-3'
@@ -276,7 +273,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
         </motion.div>
 
         {visibleProjects.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-[var(--border-strong)] p-10 text-center">
+          <div className="rounded-2xl border border-dashed border-[var(--border-strong)] p-8 text-center">
             <p className="text-sm text-[var(--ink-secondary)]">
               No projects match the combined filter.
             </p>

@@ -16,48 +16,48 @@
    White: #F8FCFF | Light Blue: #DCEFF8
    ===================================================== */
 
-/* Sunlit Surface (Light Ocean Mode) */
+/* Sunlit Lagoon Surface (Radiant High-Contrast Day Mode) */
 :root {
-  --bg: #e7f4fa;
-  --bg-deep: #d4ecf6;
-  --bg-elevated: rgba(248, 252, 255, 0.78);
-  --bg-subtle: rgba(220, 239, 248, 0.72);
-  --bg-glass: rgba(248, 252, 255, 0.72);
-  --bg-glass-strong: rgba(235, 246, 252, 0.88);
+  --bg: #cbeefa;
+  --bg-deep: #9bd9ec;
+  --bg-elevated: rgba(255, 255, 255, 0.86);
+  --bg-subtle: rgba(212, 241, 250, 0.78);
+  --bg-glass: rgba(246, 253, 255, 0.82);
+  --bg-glass-strong: rgba(255, 255, 255, 0.92);
 
-  --ink: #061b2c;
-  --ink-secondary: #1e4158;
-  --ink-muted: #4b7088;
+  --ink: #041d2f;
+  --ink-secondary: #123a52;
+  --ink-muted: #38657f;
 
-  --border: rgba(8, 126, 171, 0.16);
-  --border-strong: rgba(8, 126, 171, 0.28);
+  --border: rgba(6, 120, 163, 0.2);
+  --border-strong: rgba(6, 120, 163, 0.36);
 
-  --accent: #087eab;
-  --accent-hover: #066a91;
-  --accent-soft: rgba(8, 126, 171, 0.1);
-  --accent-border: rgba(8, 126, 171, 0.3);
-  --accent-ink: #066a91;
+  --accent: #0678a3;
+  --accent-hover: #04597c;
+  --accent-soft: rgba(6, 152, 184, 0.12);
+  --accent-border: rgba(6, 120, 163, 0.36);
+  --accent-ink: #04597c;
 
-  --aqua: #0ea5a0;
-  --turquoise: #087eab;
-  --warm: #087eab;
-  --warm-soft: rgba(55, 214, 208, 0.16);
-  --warm-border: rgba(14, 165, 160, 0.32);
+  --aqua: #0ca4a0;
+  --turquoise: #0678a3;
+  --warm: #0678a3;
+  --warm-soft: rgba(34, 198, 201, 0.18);
+  --warm-border: rgba(12, 164, 160, 0.38);
 
-  --spotlight: rgba(55, 214, 208, 0.16);
-  --shadow-soft: 0 2px 10px rgba(6, 27, 44, 0.06), 0 12px 32px -14px rgba(8, 126, 171, 0.18);
-  --shadow-elevated: 0 4px 14px rgba(6, 27, 44, 0.08), 0 28px 64px -22px rgba(8, 126, 171, 0.26);
-  --shadow-glow: 0 12px 34px -10px rgba(8, 126, 171, 0.42);
+  --spotlight: rgba(30, 196, 206, 0.2);
+  --shadow-soft: 0 3px 12px rgba(4, 46, 72, 0.08), 0 14px 36px -14px rgba(6, 120, 163, 0.24);
+  --shadow-elevated: 0 6px 18px rgba(4, 46, 72, 0.11), 0 28px 64px -20px rgba(6, 120, 163, 0.34);
+  --shadow-glow: 0 12px 32px -10px rgba(6, 120, 163, 0.45);
 
-  --orb-1: rgba(55, 214, 208, 0.2);
-  --orb-2: rgba(8, 126, 171, 0.16);
-  --orb-3: rgba(165, 243, 229, 0.28);
+  --orb-1: rgba(32, 202, 204, 0.24);
+  --orb-2: rgba(6, 120, 163, 0.2);
+  --orb-3: rgba(165, 243, 229, 0.34);
 
-  --gh-0: #d8ecf5;
-  --gh-1: #9de5e1;
-  --gh-2: #37d6d0;
-  --gh-3: #087eab;
-  --gh-4: #06415c;
+  --gh-0: #d5edf6;
+  --gh-1: #8be0de;
+  --gh-2: #22c1c7;
+  --gh-3: #0678a3;
+  --gh-4: #044462;
 }
 
 /* Deep Ocean (Default Signature Futuristic Mode) */
@@ -114,7 +114,7 @@
   }
 
   body {
-    background: linear-gradient(180deg, #e7f4fa 0%, #dceff8 42%, #cbe6f3 100%);
+    background: linear-gradient(180deg, #dcf6fc 0%, #b9eaf6 30%, #8cd2e7 68%, #6cbcd6 100%);
     color: var(--ink);
     overflow-x: clip;
     transition: background-color 400ms ease, color 350ms ease;
@@ -257,9 +257,9 @@
 
 :root:not(.dark) .ocean-vignette {
   background: radial-gradient(
-    ellipse 98% 92% at 50% 45%,
-    transparent 62%,
-    rgba(8, 126, 171, 0.1) 100%
+    ellipse 96% 90% at 50% 45%,
+    transparent 55%,
+    rgba(6, 108, 148, 0.16) 100%
   );
 }
 
@@ -416,23 +416,55 @@
 }
 
 /* ============================================
-   Printable Resume Sheet Support
+   Executive A4 Printable Resume Sheet Support
    ============================================ */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
 @media print {
+  html, body {
+    background: #ffffff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
   body * { visibility: hidden; }
+  #resume-modal-root,
+  #resume-modal-root .resume-shell,
+  #resume-modal-root .resume-scroll-stage {
+    position: static !important;
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+  .resume-backdrop,
+  .resume-toolbar {
+    display: none !important;
+  }
   #printable-resume,
-  #printable-resume * { visibility: visible; }
+  #printable-resume * {
+    visibility: visible !important;
+  }
   #printable-resume {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 24px 32px;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background: #ffffff !important;
     color: #061b2c !important;
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
+  }
+  #printable-resume a {
+    color: #066a91 !important;
+    text-decoration: underline !important;
   }
 }

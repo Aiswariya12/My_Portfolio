@@ -49,7 +49,7 @@ function StaticOceanFallback({ isDark }) {
       style={{
         background: isDark
           ? 'radial-gradient(ellipse 75% 50% at 50% 0%, rgba(16,120,160,0.34), transparent 68%), linear-gradient(180deg, #073047 0%, #061b2c 52%, #030e18 100%)'
-          : 'radial-gradient(ellipse 75% 50% at 50% 0%, rgba(8,126,171,0.22), transparent 68%), linear-gradient(180deg, #e5f3f9 0%, #d4ebf6 56%, #c2e0ef 100%)',
+          : 'radial-gradient(ellipse 75% 50% at 50% 0%, rgba(6,138,184,0.28), transparent 68%), linear-gradient(180deg, #dcf6fc 0%, #b1e6f4 45%, #78c4de 100%)',
       }}
     >
       <div
@@ -1528,8 +1528,8 @@ function OceanRig({ scrollRef, mouseRef, isDark, shimmerLightRef }) {
   const cShallow = useMemo(() => new THREE.Color('#083854'), []);
   const cMid = useMemo(() => new THREE.Color('#061D30'), []);
   const cDeep = useMemo(() => new THREE.Color('#04111D'), []);
-  const lShallow = useMemo(() => new THREE.Color('#E3F3FA'), []);
-  const lDeep = useMemo(() => new THREE.Color('#C8E4F1'), []);
+  const lShallow = useMemo(() => new THREE.Color('#BCEBF7'), []);
+  const lDeep = useMemo(() => new THREE.Color('#74C1DC'), []);
   const workColor = useMemo(() => new THREE.Color(), []);
 
   useFrame(({ clock }, delta) => {
@@ -1593,7 +1593,7 @@ function UnderwaterWorld({
     <>
       <fogExp2
         attach="fog"
-        args={[isDark ? '#061B2C' : '#DCEFF8', isDark ? 0.056 : 0.042]}
+        args={[isDark ? '#061B2C' : '#9FDCEE', isDark ? 0.056 : 0.038]}
       />
 
       {/* Cinematic 3-point Dynamic Underwater Lighting */}
@@ -1829,7 +1829,7 @@ export function OceanScene({ theme, onBubblePop, onBubbleBurstSound, portalOpen 
           style={{
             background: isDark
               ? 'linear-gradient(180deg, #07334d 0%, #062135 28%, #061b2c 62%, #030e18 100%)'
-              : 'linear-gradient(180deg, #e5f3f9 0%, #d4ebf6 52%, #c1e0ee 100%)',
+              : 'linear-gradient(180deg, #dbf5fc 0%, #9fdcef 46%, #6ab9d4 100%)',
           }}
         >
           <Canvas
