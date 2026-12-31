@@ -62,7 +62,13 @@ export function Navbar({ theme, onToggleTheme, soundEnabled, onToggleSound, onSo
   }, [mobileOpen]);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-3 sm:pt-4 pb-2 pointer-events-none transition-colors duration-300 ${
+        scrolled
+          ? 'bg-gradient-to-b from-[var(--bg)]/70 via-[var(--bg)]/30 to-transparent'
+          : ''
+      }`}
+    >
       <motion.nav
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -75,19 +81,21 @@ export function Navbar({ theme, onToggleTheme, soundEnabled, onToggleSound, onSo
         }`}
       >
         {/* Brand: AP | Ocean Explorer */}
-        <a
-          href="#home"
-          onClick={() => onSonarPing?.()}
-          className="group flex items-center gap-2 pl-1 pr-2 whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#087EAB] to-[#37D6D0] text-[#061B2C] font-serif italic text-sm font-bold shadow-[0_0_16px_rgba(55,214,208,0.35)] transition-transform duration-300 group-hover:scale-105">
-            {profile.initials}
-          </span>
-          <span className="text-sm font-bold tracking-tight text-[var(--ink)]">
-            <span className="text-[var(--accent-ink)] mr-1.5 opacity-60 hidden sm:inline">|</span>
-            <span>{profile.brandTag}</span>
-          </span>
-        </a>
+        <div className="lg:flex-1 flex items-center min-w-0">
+          <a
+            href="#home"
+            onClick={() => onSonarPing?.()}
+            className="group flex items-center gap-2 pl-1 pr-2 whitespace-nowrap rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#087EAB] to-[#37D6D0] text-[#061B2C] font-serif italic text-sm font-bold shadow-[0_0_16px_rgba(55,214,208,0.35)] transition-transform duration-300 group-hover:scale-105">
+              {profile.initials}
+            </span>
+            <span className="text-sm font-bold tracking-tight text-[var(--ink)]">
+              <span className="text-[var(--accent-ink)] mr-1.5 opacity-60 hidden sm:inline">|</span>
+              <span>{profile.brandTag}</span>
+            </span>
+          </a>
+        </div>
 
         {/* Desktop Links */}
         <ul className="hidden lg:flex items-center gap-0.5 rounded-full bg-[var(--bg-subtle)]/70 p-1 border border-[var(--border)]">
@@ -119,7 +127,7 @@ export function Navbar({ theme, onToggleTheme, soundEnabled, onToggleSound, onSo
         </ul>
 
         {/* Controls: Ambient Sound On/Off + Theme + Mobile Drawer */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="lg:flex-1 flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onToggleSound}

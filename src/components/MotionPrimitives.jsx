@@ -295,7 +295,7 @@ export function MagneticButton({
 export function SectionHeader({ eyebrow, title, italicWord, description, align = 'left' }) {
   return (
     <Reveal
-      className={`mb-12 md:mb-16 ${
+      className={`mb-12 md:mb-14 ${
         align === 'center' ? 'text-center mx-auto max-w-2xl' : 'max-w-2xl'
       }`}
     >

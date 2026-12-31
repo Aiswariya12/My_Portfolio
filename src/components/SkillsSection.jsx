@@ -67,11 +67,11 @@ export function SkillsSection({ highlightedSkill, onPickSkill }) {
                     <h3 className="text-lg font-bold tracking-tight text-[var(--ink)]">
                       {group.category}
                     </h3>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-secondary)] md:min-h-[42px]">
                       {group.description}
                     </p>
 
-                    <div className="mt-5 flex flex-wrap gap-2 pt-2">
+                    <div className="mt-5 flex flex-wrap gap-2">
                       {group.items.map((item, itemIdx) => {
                         const linkable = matchesAnyProject(item);
                         const isActive = highlightedSkill === item;

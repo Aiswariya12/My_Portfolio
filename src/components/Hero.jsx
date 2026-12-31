@@ -49,7 +49,7 @@ export function Hero({ onOpenResume, onSonarPing }) {
     <section
       id="home"
       ref={heroRef}
-      className="relative min-h-[100svh] flex items-center pt-24 pb-20 sm:pt-28 sm:pb-24 overflow-hidden"
+      className="relative min-h-[100svh] flex items-center pt-20 pb-28 sm:pt-28 sm:pb-24 overflow-hidden"
     >
       <div className="relative z-10 mx-auto max-w-6xl w-full px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -99,16 +99,16 @@ export function Hero({ onOpenResume, onSonarPing }) {
               {profile.heroDescription}
             </p>
 
-            {/* Primary Recruiter CTAs */}
+            {/* Primary Recruiter CTAs (Balanced single row, zero orphan wrapping) */}
             <div
               data-hero-stagger
-              className="mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3"
+              className="mt-8 flex flex-wrap items-center gap-3"
             >
               <MagneticButton
                 as="a"
                 href="#projects"
                 onClick={() => onSonarPing?.()}
-                className="btn-shimmer group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-5 sm:px-6 py-2.5 sm:py-3 text-[13px] sm:text-sm font-bold text-[#061B2C] shadow-[var(--shadow-glow)] hover:brightness-105 transition-all whitespace-nowrap"
+                className="btn-shimmer group inline-flex h-11 sm:h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#087EAB] to-[#37D6D0] px-5 sm:px-6 text-[13px] sm:text-sm font-bold text-[#061B2C] shadow-[var(--shadow-glow)] hover:brightness-105 transition-all whitespace-nowrap"
               >
                 <span>Explore My Projects</span>
                 <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
@@ -120,32 +120,23 @@ export function Hero({ onOpenResume, onSonarPing }) {
                   onSonarPing?.();
                   onOpenResume();
                 }}
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] backdrop-blur-md px-4 sm:px-5 py-2.5 sm:py-3 text-[13px] sm:text-sm font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
+                className="inline-flex h-11 sm:h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] backdrop-blur-md px-5 sm:px-6 text-[13px] sm:text-sm font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
               >
                 <Download className="h-4 w-4" />
                 <span>Download Resume</span>
               </MagneticButton>
-
-              <a
-                href="#contact"
-                onClick={() => onSonarPing?.()}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 sm:px-4 py-2.5 sm:py-3 text-[13px] sm:text-sm font-semibold text-[var(--ink-secondary)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
-              >
-                <Mail className="h-4 w-4" />
-                <span>Let’s Connect</span>
-              </a>
             </div>
 
-            {/* Easy-Access Recruiter Links + Live Sonar Hint */}
+            {/* Easy-Access Recruiter Links + Live Sonar Readout */}
             <div
               data-hero-stagger
-              className="mt-6 flex flex-wrap items-center gap-3 pt-4 border-t border-[var(--border)] max-w-md"
+              className="mt-6 sm:mt-7 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5 pt-4 sm:pt-5 border-t border-[var(--border)] max-w-lg"
             >
               <a
                 href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/80 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
+                className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/80 backdrop-blur-md px-3 sm:px-3.5 text-[11.5px] sm:text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
               >
                 <Github className="h-3.5 w-3.5" />
                 <span>GitHub</span>
@@ -154,13 +145,21 @@ export function Hero({ onOpenResume, onSonarPing }) {
                 href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/80 backdrop-blur-md px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors"
+                className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/80 backdrop-blur-md px-3 sm:px-3.5 text-[11.5px] sm:text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] transition-colors whitespace-nowrap"
               >
                 <Linkedin className="h-3.5 w-3.5" />
                 <span>LinkedIn</span>
               </a>
+              <a
+                href="#contact"
+                onClick={() => onSonarPing?.()}
+                className="inline-flex h-8 sm:h-9 items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] backdrop-blur-md px-3 sm:px-3.5 text-[11.5px] sm:text-xs font-semibold text-[var(--accent-ink)] hover:border-[var(--accent)] hover:brightness-110 transition-all whitespace-nowrap"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                <span>Let’s Connect</span>
+              </a>
 
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-[var(--ink-muted)] ml-auto tabular-nums">
+              <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10.5px] text-[var(--ink-muted)] ml-auto tabular-nums whitespace-nowrap">
                 <Radar className="h-3.5 w-3.5 text-[var(--accent)] animate-spin" style={{ animationDuration: '6s' }} />
                 <span>{depth}m · Dive</span>
               </span>

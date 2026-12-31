@@ -104,11 +104,11 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
   return (
     <section
       id="projects"
-      className="section-divider relative py-24 sm:py-32"
+      className="section-divider relative py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14 sm:mb-18">
-          <div className="max-w-2xl">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 md:mb-14">
+          <div className="max-w-2xl [&>div]:mb-0">
             <SectionHeader
               eyebrow="Featured Research Displays · 1600m"
               title="Discover My Digital"
@@ -117,7 +117,7 @@ export function ProjectsSection({ onSelectProject, highlightedSkill, onClearSkil
             />
           </div>
 
-          <div className="flex items-center -mt-6 lg:mt-0 lg:mb-16 max-w-full">
+          <div className="flex items-center shrink-0 max-w-full">
             <div className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 rounded-2xl sm:rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] backdrop-blur-xl p-1 shadow-sm">
               {filters.map((filter) => {
                 const isActive = activeFilter === filter;

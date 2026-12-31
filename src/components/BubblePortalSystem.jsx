@@ -18,7 +18,7 @@ export const BUBBLE_PORTALS = [
     speed: 0.42,
     driftAmp: 0.045,
     phase: 0.2,
-    desktop: [0.12, 0.48],
+    desktop: [0.24, 0.52],
     mobile: [0.68, 0.44],
     camDepth: 5.5,
   },
@@ -26,14 +26,14 @@ export const BUBBLE_PORTALS = [
     id: 'skills',
     label: 'Skills',
     shortLabel: 'Skills',
-    depthTag: '900m',
+    depthTag: '800m',
     tint: '#37D6D0',
     radius: 0.2,
     speed: 0.36,
     driftAmp: 0.052,
     phase: 1.4,
     desktop: [0.74, 0.38],
-    mobile: [0.72, 0.2],
+    mobile: [0.58, -0.44],
     camDepth: 5.15,
   },
   {
@@ -61,21 +61,21 @@ export const BUBBLE_PORTALS = [
     driftAmp: 0.042,
     phase: 3.9,
     desktop: [0.54, -0.66],
-    mobile: [-0.62, -0.84],
+    mobile: [-0.62, -0.87],
     camDepth: 5.7,
   },
   {
     id: 'certifications',
     label: 'Certifications',
     shortLabel: 'Certs',
-    depthTag: '3100m',
+    depthTag: '3200m',
     tint: '#6CE7E0',
     radius: 0.16,
     speed: 0.5,
     driftAmp: 0.044,
     phase: 4.8,
     desktop: [0.16, -0.62],
-    mobile: [0.0, -0.86],
+    mobile: [0.0, -0.88],
     camDepth: 5.9,
   },
   {
@@ -650,6 +650,10 @@ export function InteractivePortalBubbles({
         st.scale = 1;
       }
 
+      // Fade Hero portal bubbles cleanly out as user leaves Hero so #about -> #contact stay 100% unobstructed
+      const scrollFade = 1 - THREE.MathUtils.smoothstep(s, 0.015, 0.052);
+      opacity *= scrollFade;
+
       // Compute depth-parallax camera-anchored world position
       const [ndcX, ndcY] = isMobile ? cfg.mobile : cfg.desktop;
       const dist = cfg.camDepth;
@@ -705,7 +709,7 @@ export function InteractivePortalBubbles({
         x: screenX,
         y: screenY,
         r: screenRadius,
-        interactive: st.mode === 'idle' || st.mode === 'respawning',
+        interactive: scrollFade > 0.5 && (st.mode === 'idle' || st.mode === 'respawning'),
       });
     });
 

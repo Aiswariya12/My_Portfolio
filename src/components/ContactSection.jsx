@@ -69,8 +69,8 @@ export function ContactSection({ onNotify, onBottleLaunch }) {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-start">
-          {/* Left Comm Station Cards */}
-          <Reveal className="lg:col-span-5 lg:pt-10">
+          {/* Left Comm Station Cards (top aligned flush with frosted bottle body shoulders) */}
+          <Reveal className="lg:col-span-5 lg:pt-24">
             <Scroll3DObject depth={22} tiltY={5} tiltX={3.5} innerClassName="flex flex-col gap-4">
               <SpotlightCard className="p-4 sm:p-6">
                 <div className="flex items-center justify-between gap-3">

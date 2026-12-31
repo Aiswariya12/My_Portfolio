@@ -38,7 +38,7 @@ const PORTAL_META = {
     sectionLabel: 'Open Full About Section',
   },
   skills: {
-    eyebrow: 'Portal 02 · 900m Reef Zone',
+    eyebrow: 'Portal 02 · 800m Reef Zone',
     title: 'Technical',
     italic: 'Skills',
     icon: Code2,
@@ -62,7 +62,7 @@ const PORTAL_META = {
     sectionLabel: 'View Full Experience Timeline',
   },
   certifications: {
-    eyebrow: 'Portal 05 · 3100m Vault',
+    eyebrow: 'Portal 05 · 3200m Vault',
     title: 'Verified',
     italic: 'Certifications',
     icon: Award,
